@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Koreksi Otomatis</title>
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Koreksi Otomatis">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -553,6 +559,42 @@
         </div>
     </div>
 
+    <!-- Modal Master Daftar Kelas -->
+    <div id="modal-classes" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 fade-in">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">👥</div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Master Daftar Kelas &amp; Siswa</h3>
+                        <p class="text-xs text-slate-500">Simpan daftar nama siswa per kelas untuk dipakai di LJK OMR, Koreksi Massal, Suara, &amp; Cek Pengumpulan.</p>
+                    </div>
+                </div>
+                <button id="classes-modal-close" type="button" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold">✕</button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <div id="classes-saved-chips" class="flex flex-wrap gap-2"></div>
+                <div class="grid grid-cols-1 gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div>
+                        <label for="class-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Kelas</label>
+                        <input type="text" id="class-name-input" placeholder="Contoh: Kelas 3B" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 outline-none text-sm font-bold">
+                    </div>
+                    <div>
+                        <label for="class-students-textarea" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Daftar Nama Siswa (1 Nama per Baris)</label>
+                        <textarea id="class-students-textarea" rows="7" placeholder="Ahmad Fauzi&#10;Budi Santoso&#10;Citra Dewi&#10;..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-600 outline-none text-xs sm:text-sm"></textarea>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2 pt-1">
+                        <button type="button" id="btn-class-new" class="btn-press px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100">+ Kelas Baru</button>
+                        <div class="flex gap-2">
+                            <button type="button" id="btn-class-delete" class="hidden btn-press px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100">Hapus Kelas</button>
+                            <button type="button" id="btn-class-save" class="btn-press px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs">💾 Simpan Kelas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Header Utama Glassmorphic -->
     <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -572,6 +614,14 @@
             <div class="flex items-center gap-2 flex-wrap">
                 <span id="header-mode-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80">Mode: Seimbang</span>
                 <span id="header-key-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-mono">Kunci 20/20</span>
+                <button type="button" id="btn-install-pwa" class="hidden btn-press px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-xs text-xs font-extrabold flex items-center gap-1.5" title="Pasang Aplikasi ke Layar Utama">
+                    <span>📲</span>
+                    <span>Install App</span>
+                </button>
+                <button type="button" id="btn-open-classes" class="btn-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5" title="Kelola Master Daftar Kelas">
+                    <span>👥</span>
+                    <span>Daftar Kelas</span>
+                </button>
                 <button type="button" id="btn-theme-toggle" class="btn-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5" title="Ganti Tema Gelap/Terang">
                     <span id="theme-toggle-icon">☀️</span>
                     <span id="theme-toggle-label">Mode Terang</span>
@@ -867,6 +917,12 @@
                                 <label for="ljk-names-textarea" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Daftar Nama Siswa (Maks. 30 Baris)</label>
                                 <button type="button" id="btn-ljk-auto-names" class="text-[11px] font-bold text-indigo-600 hover:underline">Buat Nama Otomatis</button>
                             </div>
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <select id="ljk-class-select" class="class-picker-select flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none">
+                                    <option value="">-- Pilih dari Master Kelas --</option>
+                                </select>
+                                <button type="button" data-manage-classes="1" class="btn-press px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold shrink-0">👥 Kelola</button>
+                            </div>
                             <textarea id="ljk-names-textarea" rows="3" placeholder="Tempel daftar nama siswa (1 nama per baris)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-indigo-600 outline-none text-xs font-medium"></textarea>
                         </div>
                         <div class="sm:col-span-5">
@@ -986,6 +1042,12 @@
                             <label for="batch-names-textarea" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Daftar Nama Siswa (Maks. 30 Baris)</label>
                             <button type="button" id="btn-batch-auto-names" class="text-xs font-bold text-indigo-600 hover:underline">Buat Nama Otomatis</button>
                         </div>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <select id="batch-class-select" class="class-picker-select flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none">
+                                <option value="">-- Pilih dari Master Kelas --</option>
+                            </select>
+                            <button type="button" data-manage-classes="1" class="btn-press px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold shrink-0">👥 Kelola</button>
+                        </div>
                         <textarea id="batch-names-textarea" rows="4" placeholder="Tempel daftar nama siswa (1 nama per baris)..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-xs sm:text-sm"></textarea>
                     </div>
 
@@ -1103,6 +1165,12 @@
                         </div>
                         <div>
                             <label for="voice-names-hint" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Daftar Nama Siswa Resmi (Opsional — Bantu Akurasi Ejaan)</label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <select id="voice-class-select" class="class-picker-select flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold outline-none">
+                                    <option value="">-- Pilih dari Master Kelas --</option>
+                                </select>
+                                <button type="button" data-manage-classes="1" class="btn-press px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold shrink-0">👥 Kelola</button>
+                            </div>
                             <textarea id="voice-names-hint" rows="4" placeholder="Tempel daftar nama siswa di kelas (1 nama per baris) agar ejaan nama dari suara dicocokkan dengan tepat..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-indigo-600 outline-none text-xs font-medium"></textarea>
                         </div>
                     </div>
@@ -1251,6 +1319,27 @@
                 </div>
             </div>
 
+            <!-- Panel Cek Siswa Belum Mengumpulkan / Belum Dikoreksi -->
+            <div id="recap-missing-panel" class="card-surface rounded-3xl p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <span>📋 Cek Siswa Belum Mengumpulkan</span>
+                            <span id="recap-missing-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">0 Belum</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Cocokkan data nilai di Rekap dengan Master Daftar Kelas untuk melihat siapa yang belum dikoreksi.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="recap-class-select" class="class-picker-select px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+                            <option value="">-- Pilih Kelas untuk Dicek --</option>
+                        </select>
+                        <button type="button" data-manage-classes="1" class="btn-press px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">👥 Kelola Kelas</button>
+                        <button type="button" id="btn-recap-copy-missing" class="hidden btn-press px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">💬 Salin WA</button>
+                    </div>
+                </div>
+                <div id="recap-missing-body" class="hidden"></div>
+            </div>
+
             <!-- Panel Khusus Siswa Remedial (< KKM) -->
             <div id="recap-remedial-panel" class="hidden bg-gradient-to-r from-amber-50 to-orange-50/70 rounded-3xl p-5 border-2 border-amber-300 shadow-xs space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1307,6 +1396,7 @@
         // KONSTANTA, SAFE STORAGE & DEFINISI 3 MODE PINDAI
         // =========================================================================
         const KEY_CFG = 'kp_ai_cfg_v4';
+        const KEY_CLASSES = 'kp_ai_classes_v1';
         const KEY_RECAP = 'kp_ai_recap_v4';
         const KEY_API = 'kp_ai_apikey_v4';
         const DEFAULT_API_KEY = "AQ.Ab8RN6JYhnL8AGGVeGPt5U1yoJgCXHVA0w6PBPTv4K3xlK8VMA";
@@ -1402,6 +1492,10 @@
         let voiceRecChunks = [];
         let voiceRecInterval = null;
         let voiceRecSeconds = 0;
+
+        let classMasterList = [];
+        let editingClassIdx = -1;
+        let deferredPwaPrompt = null;
 
         let batchGroups = [];
         let batchRunning = false;
@@ -5729,11 +5823,183 @@ ATURAN KETAT:
         // =========================================================================
         // TAB 4: REKAP NILAI & EKSPOR EXCEL (.XLSX)
         // =========================================================================
+        // =========================================================================
+        // MASTER DAFTAR KELAS, CEK SISWA BELUM MENGUMPULKAN & PWA INSTALL
+        // =========================================================================
+        function loadClasses() {
+            try {
+                const raw = safeStorage.getItem(KEY_CLASSES);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) classMasterList = arr;
+                }
+            } catch (e) {}
+            syncClassDropdowns();
+        }
+
+        function saveClasses() {
+            safeStorage.setItem(KEY_CLASSES, JSON.stringify(classMasterList));
+            syncClassDropdowns();
+        }
+
+        function syncClassDropdowns() {
+            document.querySelectorAll('.class-picker-select').forEach(sel => {
+                const prev = sel.value;
+                const defaultLabel = sel.id === 'recap-class-select'
+                    ? '-- Pilih Kelas untuk Dicek --'
+                    : '-- Pilih dari Master Kelas --';
+                sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+                    classMasterList.map((c, idx) => `<option value="${idx}">${esc(c.className)} (${c.students.length} siswa)</option>`).join('');
+                if (prev !== '' && classMasterList[parseInt(prev, 10)]) sel.value = prev;
+            });
+            renderMissingStudentsPanel();
+        }
+
+        function renderClassesModal() {
+            const chips = document.getElementById('classes-saved-chips');
+            chips.innerHTML = classMasterList.length
+                ? classMasterList.map((c, idx) => {
+                    const act = idx === editingClassIdx;
+                    return `<button type="button" data-cchip="${idx}" class="btn-press px-3 py-1.5 rounded-xl text-xs font-extrabold ${act ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(c.className)} (${c.students.length})</button>`;
+                }).join('')
+                : '<span class="text-xs text-slate-500">Belum ada kelas tersimpan. Buat daftar kelas pertama Anda di bawah ini.</span>';
+
+            const delBtn = document.getElementById('btn-class-delete');
+            if (editingClassIdx >= 0 && classMasterList[editingClassIdx]) {
+                document.getElementById('class-name-input').value = classMasterList[editingClassIdx].className;
+                document.getElementById('class-students-textarea').value = classMasterList[editingClassIdx].students.join('\n');
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('class-name-input').value = '';
+                document.getElementById('class-students-textarea').value = '';
+                delBtn.classList.add('hidden');
+            }
+        }
+
+        function openClassesModal(idx = -1) {
+            editingClassIdx = idx >= 0 ? idx : (classMasterList.length ? 0 : -1);
+            renderClassesModal();
+            const m = document.getElementById('modal-classes');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function renderMissingStudentsPanel() {
+            const sel = document.getElementById('recap-class-select');
+            const body = document.getElementById('recap-missing-body');
+            const badge = document.getElementById('recap-missing-badge');
+            const copyBtn = document.getElementById('btn-recap-copy-missing');
+            if (!sel || !body || !badge) return;
+
+            const idxStr = sel.value;
+            if (idxStr === '' || !classMasterList[parseInt(idxStr, 10)]) {
+                body.classList.add('hidden');
+                badge.classList.add('hidden');
+                if (copyBtn) copyBtn.classList.add('hidden');
+                return;
+            }
+
+            const cls = classMasterList[parseInt(idxStr, 10)];
+            const gradedSet = new Set(classRecap.map(r => String(r.studentName || '').trim().toLowerCase()));
+            const missing = cls.students.filter(name => !gradedSet.has(name.trim().toLowerCase()));
+            const doneCount = cls.students.length - missing.length;
+
+            badge.classList.remove('hidden');
+            badge.textContent = missing.length === 0
+                ? `✓ Lengkap (${doneCount}/${cls.students.length})`
+                : `${missing.length} Belum (${doneCount}/${cls.students.length})`;
+            badge.className = missing.length === 0
+                ? 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800'
+                : 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+
+            if (copyBtn) copyBtn.classList.toggle('hidden', missing.length === 0);
+            body.classList.remove('hidden');
+
+            if (missing.length === 0) {
+                body.innerHTML = `<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs font-bold text-emerald-800">🌟 Semua siswa di ${esc(cls.className)} (${cls.students.length} anak) sudah dikoreksi dan masuk rekap!</div>`;
+            } else {
+                body.innerHTML = `
+                    <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-3.5 space-y-2">
+                        <div class="text-xs font-extrabold text-rose-900">Siswa ${esc(cls.className)} yang belum ada di Rekap (${missing.length} anak):</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${missing.map((n, i) => `<span class="px-2.5 py-1 rounded-xl bg-white border border-rose-200 text-xs font-bold text-rose-800">${i + 1}. ${esc(n)}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function setupPwaSupport() {
+            // Buat ikon aplikasi PNG 192x192 & 512x512 secara dinamis agar valid untuk Install App PWA
+            const makeIcon = (size) => {
+                const c = document.createElement('canvas');
+                c.width = size; c.height = size;
+                const ctx = c.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#4f46e5');
+                grad.addColorStop(1, '#06b6d4');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size, size * 0.22);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = size * 0.08;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(size * 0.28, size * 0.52);
+                ctx.lineTo(size * 0.44, size * 0.68);
+                ctx.lineTo(size * 0.74, size * 0.34);
+                ctx.stroke();
+                return c.toDataURL('image/png');
+            };
+
+            try {
+                const icon192 = makeIcon(192);
+                const icon512 = makeIcon(512);
+                const appleEl = document.getElementById('pwa-apple-icon');
+                if (appleEl) appleEl.href = icon192;
+
+                const manifest = {
+                    name: 'Koreksi Otomatis — OMR, AI Vision & Suara',
+                    short_name: 'Koreksi Otomatis',
+                    description: 'Aplikasi koreksi otomatis LJK OMR, AI Vision, Suara, Slip Nilai & Remedial.',
+                    start_url: location.href.split('#')[0],
+                    display: 'standalone',
+                    background_color: '#f4f7fb',
+                    theme_color: '#4f46e5',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manLink = document.getElementById('pwa-manifest-link');
+                if (manLink) manLink.href = URL.createObjectURL(blob);
+            } catch (e) {}
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPwaPrompt = e;
+                const btn = document.getElementById('btn-install-pwa');
+                if (btn) btn.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPwaPrompt = null;
+                const btn = document.getElementById('btn-install-pwa');
+                if (btn) btn.classList.add('hidden');
+                showToast('Aplikasi Koreksi Otomatis berhasil dipasang ke perangkat!', 'success');
+            });
+        }
+
         function renderRecap() {
             const emptyEl = document.getElementById('recap-empty');
             const contentEl = document.getElementById('recap-content');
             const remPanel = document.getElementById('recap-remedial-panel');
             document.getElementById('stat-kkm-label').textContent = `Tuntas KKM (${appConfig.kkm})`;
+            renderMissingStudentsPanel();
 
             if (!classRecap.length) {
                 emptyEl.classList.remove('hidden');
@@ -6157,6 +6423,8 @@ ATURAN KETAT:
             };
 
             loadState();
+            loadClasses();
+            setupPwaSupport();
 
             document.getElementById('exam-name-input').value = appConfig.examName;
             document.getElementById('teacher-school-input').value = appConfig.teacherSchool;
@@ -7067,6 +7335,108 @@ ATURAN KETAT:
             };
             document.getElementById('mass-remedial-download-btn').onclick = () => runMassRemedialExport('pdf');
             document.getElementById('mass-remedial-print-btn').onclick = () => runMassRemedialExport('print');
+
+            // Master Daftar Kelas & PWA Event Listeners
+            document.getElementById('btn-install-pwa').onclick = async () => {
+                if (!deferredPwaPrompt) {
+                    return showToast('Gunakan menu browser (⋮ → Install app / Add to Home Screen) untuk memasang aplikasi.', 'info');
+                }
+                deferredPwaPrompt.prompt();
+                await deferredPwaPrompt.userChoice;
+                deferredPwaPrompt = null;
+            };
+
+            document.getElementById('btn-open-classes').onclick = () => openClassesModal();
+            document.body.addEventListener('click', (e) => {
+                if (e.target.closest('[data-manage-classes]')) openClassesModal();
+            });
+            document.getElementById('classes-modal-close').onclick = () => {
+                document.getElementById('modal-classes').classList.add('hidden');
+            };
+            document.getElementById('classes-saved-chips').onclick = (e) => {
+                const ch = e.target.closest('button[data-cchip]');
+                if (ch) {
+                    editingClassIdx = parseInt(ch.dataset.cchip, 10);
+                    renderClassesModal();
+                }
+            };
+            document.getElementById('btn-class-new').onclick = () => {
+                editingClassIdx = -1;
+                renderClassesModal();
+                document.getElementById('class-name-input').focus();
+            };
+            document.getElementById('btn-class-save').onclick = () => {
+                const cName = document.getElementById('class-name-input').value.trim();
+                const students = document.getElementById('class-students-textarea').value
+                    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                if (!cName) return showToast('Isi nama kelas terlebih dahulu.', 'warning');
+                if (!students.length) return showToast('Isi minimal 1 nama siswa.', 'warning');
+                if (editingClassIdx >= 0 && classMasterList[editingClassIdx]) {
+                    classMasterList[editingClassIdx] = { className: cName, students };
+                } else {
+                    classMasterList.push({ className: cName, students });
+                    editingClassIdx = classMasterList.length - 1;
+                }
+                saveClasses();
+                renderClassesModal();
+                showToast(`Daftar ${cName} (${students.length} siswa) berhasil disimpan!`, 'success');
+            };
+            document.getElementById('btn-class-delete').onclick = () => {
+                if (editingClassIdx < 0 || !classMasterList[editingClassIdx]) return;
+                const name = classMasterList[editingClassIdx].className;
+                showConfirm('Hapus Daftar Kelas', `Hapus kelas ${name} dari Master Daftar Kelas?`, () => {
+                    classMasterList.splice(editingClassIdx, 1);
+                    editingClassIdx = classMasterList.length ? 0 : -1;
+                    saveClasses();
+                    renderClassesModal();
+                    showToast(`Kelas ${name} dihapus.`, 'info');
+                });
+            };
+
+            document.getElementById('ljk-class-select').onchange = (e) => {
+                const idx = e.target.value;
+                if (idx === '' || !classMasterList[parseInt(idx, 10)]) return;
+                const cls = classMasterList[parseInt(idx, 10)];
+                document.getElementById('ljk-names-textarea').value = cls.students.join('\n');
+                const names = parseLjkNames();
+                ljkQueue.forEach((item, i) => {
+                    if (names[i]) { item.studentName = names[i]; item.manualName = true; }
+                });
+                renderLjkQueue();
+                renderLjkBatchResults();
+                showToast(`Daftar nama ${cls.className} diterapkan ke LJK OMR!`, 'success');
+            };
+            document.getElementById('batch-class-select').onchange = (e) => {
+                const idx = e.target.value;
+                if (idx === '' || !classMasterList[parseInt(idx, 10)]) return;
+                const cls = classMasterList[parseInt(idx, 10)];
+                document.getElementById('batch-names-textarea').value = cls.students.join('\n');
+                const names = parseBatchNames();
+                batchGroups.forEach((g, i) => {
+                    if (names[i]) { g.studentName = names[i]; g.manualName = true; }
+                });
+                renderBatchWorkspace();
+                showToast(`Daftar nama ${cls.className} diterapkan ke Koreksi Massal!`, 'success');
+            };
+            document.getElementById('voice-class-select').onchange = (e) => {
+                const idx = e.target.value;
+                if (idx === '' || !classMasterList[parseInt(idx, 10)]) return;
+                const cls = classMasterList[parseInt(idx, 10)];
+                document.getElementById('voice-names-hint').value = cls.students.join('\n');
+                showToast(`Daftar nama ${cls.className} diterapkan ke Koreksi Suara!`, 'success');
+            };
+            document.getElementById('recap-class-select').onchange = renderMissingStudentsPanel;
+            document.getElementById('btn-recap-copy-missing').onclick = () => {
+                const idx = document.getElementById('recap-class-select').value;
+                if (idx === '' || !classMasterList[parseInt(idx, 10)]) return;
+                const cls = classMasterList[parseInt(idx, 10)];
+                const gradedSet = new Set(classRecap.map(r => String(r.studentName || '').trim().toLowerCase()));
+                const missing = cls.students.filter(name => !gradedSet.has(name.trim().toLowerCase()));
+                if (!missing.length) return;
+                const msg = `📋 *DAFTAR SISWA BELUM MENGUMPULKAN (${cls.className})*\nMapel: ${appConfig.examName || '-'}\n\n` +
+                    missing.map((n, i) => `${i + 1}. ${n}`).join('\n');
+                if (copyTextToClipboard(msg)) showToast('Daftar siswa belum mengumpulkan disalin untuk WhatsApp!', 'success');
+            };
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
