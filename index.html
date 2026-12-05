@@ -62,6 +62,177 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* === FUTURISTIC SCANNER BEAM & PROGRESS SHIMMER === */
+        @keyframes scanBeam {
+            0% { top: -10%; opacity: 0.2; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { top: 105%; opacity: 0.2; }
+        }
+        .scan-beam-active {
+            position: relative;
+            overflow: hidden;
+        }
+        .scan-beam-active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #22d3ee, #818cf8, #22d3ee, transparent);
+            box-shadow: 0 0 14px 3px rgba(34, 211, 238, 0.75);
+            animation: scanBeam 1.3s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+        @keyframes shimmerMove {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .progress-shimmer {
+            background-size: 200% 100%;
+            animation: shimmerMove 1.8s linear infinite;
+        }
+
+        /* === CYBER-GLASS DARK THEME === */
+        body.theme-dark {
+            background-color: #060b16;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(56, 189, 248, 0.14) 0px, transparent 45%),
+                radial-gradient(at 90% 5%, rgba(99, 102, 241, 0.16) 0px, transparent 45%),
+                radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.10) 0px, transparent 50%),
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: auto, auto, auto, 32px 32px, 32px 32px;
+            color: #e2e8f0;
+        }
+        body.theme-dark header {
+            background: rgba(8, 13, 27, 0.84) !important;
+            border-color: rgba(56, 189, 248, 0.18) !important;
+            box-shadow: 0 8px 32px -12px rgba(6, 182, 212, 0.18);
+        }
+        body.theme-dark nav > div {
+            background: rgba(15, 23, 42, 0.85) !important;
+            border-color: rgba(56, 189, 248, 0.18) !important;
+        }
+        body.theme-dark .card-surface {
+            background: rgba(15, 23, 42, 0.78) !important;
+            border: 1px solid rgba(56, 189, 248, 0.16) !important;
+            box-shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        body.theme-dark .card-surface:hover {
+            border-color: rgba(56, 189, 248, 0.28) !important;
+        }
+        body.theme-dark .text-slate-900,
+        body.theme-dark .text-slate-800 { color: #f1f5f9 !important; }
+        body.theme-dark .text-slate-700 { color: #cbd5e1 !important; }
+        body.theme-dark .text-slate-600 { color: #94a3b8 !important; }
+        body.theme-dark .text-slate-500 { color: #94a3b8 !important; }
+        body.theme-dark .bg-white:not(canvas):not(img):not(.ljk-keep-light) {
+            background-color: rgba(15, 23, 42, 0.92) !important;
+        }
+        body.theme-dark .bg-slate-50,
+        body.theme-dark .bg-slate-50\/70,
+        body.theme-dark .bg-slate-50\/80,
+        body.theme-dark .bg-slate-50\/90 {
+            background-color: rgba(30, 41, 59, 0.65) !important;
+        }
+        body.theme-dark .bg-slate-100,
+        body.theme-dark .bg-slate-100\/80 {
+            background-color: rgba(30, 41, 59, 0.88) !important;
+        }
+        body.theme-dark .bg-slate-200 {
+            background-color: rgba(51, 65, 85, 0.8) !important;
+        }
+        body.theme-dark .border-slate-100,
+        body.theme-dark .border-slate-200,
+        body.theme-dark .border-slate-200\/80,
+        body.theme-dark .border-slate-200\/90,
+        body.theme-dark .border-slate-300 {
+            border-color: rgba(71, 85, 105, 0.65) !important;
+        }
+        body.theme-dark input:not([type="checkbox"]):not([type="radio"]),
+        body.theme-dark textarea,
+        body.theme-dark select {
+            background-color: rgba(15, 23, 42, 0.9) !important;
+            color: #f8fafc !important;
+            border-color: rgba(71, 85, 105, 0.8) !important;
+        }
+        body.theme-dark input:focus,
+        body.theme-dark textarea:focus,
+        body.theme-dark select:focus {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+        }
+        body.theme-dark .tab-btn.bg-white {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.92), rgba(6, 182, 212, 0.85)) !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 18px -4px rgba(56, 189, 248, 0.55) !important;
+        }
+        body.theme-dark .bg-indigo-50,
+        body.theme-dark .bg-indigo-50\/60,
+        body.theme-dark .bg-indigo-50\/70,
+        body.theme-dark .bg-indigo-50\/80 {
+            background-color: rgba(49, 46, 129, 0.35) !important;
+            border-color: rgba(99, 102, 241, 0.45) !important;
+        }
+        body.theme-dark .text-indigo-700,
+        body.theme-dark .text-indigo-800,
+        body.theme-dark .text-indigo-950 { color: #a5b4fc !important; }
+        body.theme-dark .bg-emerald-50,
+        body.theme-dark .bg-emerald-50\/80,
+        body.theme-dark .bg-emerald-50\/90 {
+            background-color: rgba(6, 78, 59, 0.35) !important;
+            border-color: rgba(16, 185, 129, 0.4) !important;
+        }
+        body.theme-dark .text-emerald-700,
+        body.theme-dark .text-emerald-800 { color: #6ee7b7 !important; }
+        body.theme-dark .bg-amber-50,
+        body.theme-dark .bg-amber-50\/80,
+        body.theme-dark .bg-amber-50\/90 {
+            background-color: rgba(120, 53, 15, 0.32) !important;
+            border-color: rgba(245, 158, 11, 0.45) !important;
+        }
+        body.theme-dark .text-amber-800,
+        body.theme-dark .text-amber-900,
+        body.theme-dark .text-amber-950 { color: #fcd34d !important; }
+        body.theme-dark .bg-rose-50,
+        body.theme-dark .bg-rose-50\/70,
+        body.theme-dark .bg-rose-50\/90 {
+            background-color: rgba(136, 19, 55, 0.32) !important;
+            border-color: rgba(244, 63, 94, 0.42) !important;
+        }
+        body.theme-dark .text-rose-600,
+        body.theme-dark .text-rose-700,
+        body.theme-dark .text-rose-800 { color: #fda4af !important; }
+        body.theme-dark .bg-purple-50,
+        body.theme-dark .bg-purple-50\/70 {
+            background-color: rgba(88, 28, 135, 0.35) !important;
+            border-color: rgba(168, 85, 247, 0.45) !important;
+        }
+        body.theme-dark .text-purple-700,
+        body.theme-dark .text-purple-800 { color: #d8b4fe !important; }
+        body.theme-dark .bg-cyan-50 {
+            background-color: rgba(22, 78, 99, 0.4) !important;
+            border-color: rgba(34, 211, 238, 0.45) !important;
+        }
+        body.theme-dark .text-cyan-800 { color: #67e8f9 !important; }
+        body.theme-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        body.theme-dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+            border-color: rgba(51, 65, 85, 0.7) !important;
+        }
+        body.theme-dark #slip-modal-body .bg-white {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+        body.theme-dark #slip-modal-body .text-slate-900,
+        body.theme-dark #slip-modal-body .text-slate-800,
+        body.theme-dark #slip-modal-body .text-slate-600 {
+            color: #0f172a !important;
+        }
+        body.theme-dark ::-webkit-scrollbar-thumb { background: #334155; }
+        body.theme-dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -401,6 +572,10 @@
             <div class="flex items-center gap-2 flex-wrap">
                 <span id="header-mode-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80">Mode: Seimbang</span>
                 <span id="header-key-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-mono">Kunci 20/20</span>
+                <button type="button" id="btn-theme-toggle" class="btn-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5" title="Ganti Tema Gelap/Terang">
+                    <span id="theme-toggle-icon">☀️</span>
+                    <span id="theme-toggle-label">Mode Terang</span>
+                </button>
                 <button type="button" id="btn-open-apikey" class="btn-press px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5">
                     <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
                     <span>API Key</span>
@@ -410,21 +585,25 @@
 
         <!-- Navigasi 4 Langkah Modern -->
         <nav class="max-w-6xl mx-auto px-4 pb-3">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-200/60 p-1.5 rounded-2xl border border-slate-200/80">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-slate-200/60 p-1.5 rounded-2xl border border-slate-200/80">
                 <button type="button" data-tab="kunci" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-2">
                     <span class="w-5 h-5 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-extrabold inline-flex items-center justify-center">1</span>
                     <span>Kunci &amp; Mode</span>
                 </button>
                 <button type="button" data-tab="ljk" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
                     <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
-                    <span>Cetak &amp; Koreksi LJK</span>
+                    <span>Cetak &amp; LJK OMR</span>
                 </button>
                 <button type="button" data-tab="massal" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
                     <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">3</span>
                     <span>Koreksi Massal</span>
                 </button>
-                <button type="button" data-tab="rekap" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+                <button type="button" data-tab="suara" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
                     <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">4</span>
+                    <span>Koreksi Suara</span>
+                </button>
+                <button type="button" data-tab="rekap" class="col-span-2 sm:col-span-1 tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+                    <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">5</span>
                     <span>Rekap &amp; Excel</span>
                     <span id="rekap-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-indigo-600 text-white font-extrabold">0</span>
                 </button>
@@ -736,7 +915,7 @@
                                 <span id="ljk-progress-pct" class="font-mono">0%</span>
                             </div>
                             <div class="w-full h-2.5 bg-indigo-200/80 rounded-full overflow-hidden">
-                                <div id="ljk-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-blue-500 transition-all duration-200" style="width:0%"></div>
+                                <div id="ljk-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-cyan-400 progress-shimmer transition-all duration-200" style="width:0%"></div>
                             </div>
                         </div>
 
@@ -756,6 +935,7 @@
                             <p id="ljk-done-summary" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5"></p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-ljk-expand-all" class="btn-press px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-extrabold text-xs sm:text-sm">↕️ Buka/Tutup Semua</button>
                             <button type="button" id="btn-ljk-toggle-crops" class="btn-press px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-xs">🖼️ Potongan Baris: Aktif</button>
                             <button type="button" id="btn-ljk-filter-remedial" class="btn-press px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs sm:text-sm">⚠️ Hanya Siswa Remedial (&lt; KKM)</button>
                             <button type="button" id="btn-ljk-xlsx" class="btn-press px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-400 font-extrabold text-xs sm:text-sm">Unduh Excel (.XLSX)</button>
@@ -870,13 +1050,14 @@
                             <span id="batch-progress-pct" class="font-mono">0%</span>
                         </div>
                         <div class="w-full h-2.5 bg-indigo-200/80 rounded-full overflow-hidden">
-                            <div id="batch-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-blue-500 transition-all duration-300" style="width:0%"></div>
+                            <div id="batch-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-cyan-400 progress-shimmer transition-all duration-300" style="width:0%"></div>
                         </div>
                     </div>
 
                     <div id="batch-actions-bar" class="hidden pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <span id="batch-done-summary" class="text-xs sm:text-sm font-extrabold text-emerald-800"></span>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-batch-expand-all" class="btn-press px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-extrabold text-xs sm:text-sm">↕️ Buka/Tutup Semua</button>
                             <button type="button" id="btn-batch-toggle-crops" class="btn-press px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-xs">🖼️ Foto Semua Soal: Aktif</button>
                             <button type="button" id="btn-batch-dual-only" class="btn-press px-3.5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-extrabold text-xs sm:text-sm">🔍 Filter Khusus Soal 2 Opsi</button>
                             <button type="button" id="btn-batch-remedial-only" class="btn-press px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs sm:text-sm">⚠️ Hanya Siswa Remedial (&lt; KKM)</button>
@@ -887,6 +1068,125 @@
                 </div>
 
                 <div id="batch-cards-grid" class="grid grid-cols-1 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: KOREKSI SUARA MASSAL (UNGGAH AUDIO / REKAM MIK)    -->
+        <!-- ========================================================= -->
+        <section id="tab-suara" class="tab-panel hidden space-y-5 fade-in">
+            <div class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 inline-flex items-center justify-center border border-indigo-100">
+                                <i data-lucide="mic" class="w-4 h-4"></i>
+                            </span>
+                            <span>Koreksi Otomatis dari Rekaman Suara (Banyak Anak Sekaligus)</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Unggah file audio (MP3, WAV, M4A, OGG, WebM) atau rekam langsung—AI otomatis memisahkan tiap nama anak, nomor soal, dan jawabannya.</p>
+                    </div>
+                    <button type="button" id="btn-voice-reset" class="btn-press self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                        Reset Sesi Suara
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Kiri: Panduan & Daftar Nama Referensi -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 space-y-1.5">
+                            <div class="text-xs font-extrabold text-indigo-950">Contoh Cara Pengucapan (Bisa Banyak Anak dalam 1 Audio):</div>
+                            <p class="text-[11px] text-indigo-900 leading-relaxed italic">
+                                "Nama <strong>Budi Santoso</strong>. Nomor 1 A, nomor 2 C, nomor 3 A dan C, nomor 4 B...
+                                Berikutnya nama <strong>Siti Aminah</strong>. Nomor 1 B, nomor 2 C, nomor 3 D..."
+                            </p>
+                        </div>
+                        <div>
+                            <label for="voice-names-hint" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Daftar Nama Siswa Resmi (Opsional — Bantu Akurasi Ejaan)</label>
+                            <textarea id="voice-names-hint" rows="4" placeholder="Tempel daftar nama siswa di kelas (1 nama per baris) agar ejaan nama dari suara dicocokkan dengan tepat..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-indigo-600 outline-none text-xs font-medium"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Upload File Audio & Rekam Mikrofon -->
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-3">
+                        <div class="rounded-2xl border-2 border-dashed border-indigo-200 bg-gradient-to-b from-slate-50 to-indigo-50/30 p-5 text-center space-y-3.5">
+                            <input type="file" id="voice-files-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac" multiple class="hidden">
+                            <div class="w-11 h-11 rounded-2xl bg-white text-indigo-600 border border-indigo-100 shadow-2xs mx-auto flex items-center justify-center">
+                                <i data-lucide="audio-lines" class="w-5 h-5"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-xs sm:text-sm font-bold text-slate-700">Unggah File Suara atau Rekam Langsung</p>
+                                <p class="text-[11px] text-slate-500">Mendukung 1 rekaman panjang berisi banyak anak sekaligus, atau banyak file suara sekaligus (maks. 20 MB/file).</p>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button type="button" id="btn-voice-upload" class="btn-press px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
+                                    <i data-lucide="file-audio" class="w-4 h-4 pointer-events-none"></i>
+                                    <span class="pointer-events-none">Pilih File Suara</span>
+                                </button>
+                                <button type="button" id="btn-voice-record" class="btn-press px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
+                                    <span id="voice-rec-dot" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                                    <span id="voice-rec-label">Rekam Suara</span>
+                                    <span id="voice-rec-timer" class="hidden font-mono text-xs bg-black/25 px-1.5 py-0.5 rounded">00:00</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bantuan Jika Izin Mikrofon Ditolak -->
+                        <div id="voice-mic-help-box" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 space-y-1.5">
+                            <div class="font-extrabold flex items-center justify-between">
+                                <span>⚠️ Akses Mikrofon Ditolak Oleh Sistem / Browser</span>
+                                <button type="button" onclick="this.closest('#voice-mic-help-box').classList.add('hidden')" class="font-bold opacity-70 hover:opacity-100">✕</button>
+                            </div>
+                            <ul class="list-disc pl-4 space-y-1 text-[11px]">
+                                <li><strong>Pengaturan Windows:</strong> Buka <em>Settings → Privacy &amp; security → Microphone</em>, lalu aktifkan <em>Microphone access</em> &amp; <em>Let desktop apps access your microphone</em>.</li>
+                                <li><strong>Izin Browser:</strong> Klik ikon gembok/pengaturan di sebelah kiri URL, ubah <em>Microphone</em> menjadi <strong>Allow</strong>, lalu muat ulang halaman.</li>
+                                <li><strong>Alternatif Cepat:</strong> Rekam suara lewat aplikasi <em>Sound Recorder</em> / HP, lalu unggah lewat tombol <strong>Pilih File Suara</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Antrean Audio -->
+                        <div id="voice-queue-wrap" class="hidden space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span id="voice-queue-count" class="text-xs font-extrabold text-slate-800">0 File Audio Siap Dipindai</span>
+                            </div>
+                            <div id="voice-queue-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+
+                            <div id="voice-progress-box" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 p-3.5 space-y-2">
+                                <div class="flex justify-between text-xs font-extrabold text-indigo-950">
+                                    <span id="voice-progress-text">Memindai rekaman suara...</span>
+                                    <span id="voice-progress-pct" class="font-mono">0%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-indigo-200/80 rounded-full overflow-hidden">
+                                    <div id="voice-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-cyan-400 progress-shimmer transition-all duration-300" style="width:0%"></div>
+                                </div>
+                            </div>
+
+                            <button type="button" id="btn-voice-scan" class="btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold text-sm sm:text-base shadow-md shadow-indigo-500/20">
+                                🎙️ Pindai &amp; Koreksi Semua Rekaman Suara
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HASIL KOREKSI SUARA (BANYAK ANAK) -->
+            <div id="voice-result-section" class="hidden space-y-4 fade-in">
+                <div class="card-surface rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Hasil Koreksi dari Rekaman Suara</h3>
+                            <p id="voice-done-summary" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5"></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-voice-expand-all" class="btn-press px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-extrabold text-xs sm:text-sm">↕️ Buka/Tutup Semua</button>
+                            <button type="button" id="btn-voice-filter-remedial" class="btn-press px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs sm:text-sm">⚠️ Hanya Siswa Remedial (&lt; KKM)</button>
+                            <button type="button" id="btn-voice-xlsx" class="btn-press px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border-2 border-emerald-400 font-extrabold text-xs sm:text-sm">Unduh Excel (.XLSX)</button>
+                            <button type="button" id="btn-voice-save-all" class="btn-press px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-xs">💾 Simpan Semua ke Rekap</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="voice-cards-grid" class="grid grid-cols-1 gap-5"></div>
             </div>
         </section>
 
@@ -914,6 +1214,40 @@
                 <div class="col-span-2 sm:col-span-1 card-surface rounded-2xl p-4">
                     <span id="stat-kkm-label" class="text-[11px] font-bold uppercase tracking-wider text-teal-600">Tuntas KKM (75)</span>
                     <div id="stat-pass" class="text-2xl font-extrabold text-teal-700 mt-1 font-display">0%</div>
+                </div>
+            </div>
+
+            <!-- Dashboard Analitik Visual Interaktif -->
+            <div id="recap-analytics-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 fade-in">
+                <div class="lg:col-span-4 card-surface rounded-3xl p-5 flex items-center gap-4">
+                    <div class="relative w-24 h-24 shrink-0">
+                        <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="12"></circle>
+                            <circle id="recap-donut-arc" cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.7s ease;"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="recap-donut-pct" class="text-base font-extrabold font-display text-emerald-600">0%</span>
+                            <span class="text-[9px] font-bold uppercase text-slate-500">Tuntas</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 min-w-0">
+                        <h3 class="text-sm font-extrabold text-slate-900">Ketuntasan KKM</h3>
+                        <p id="recap-donut-desc" class="text-xs text-slate-500">0 Tuntas · 0 Remedial</p>
+                        <div class="flex items-center gap-3 text-[11px] font-bold">
+                            <span class="inline-flex items-center gap-1 text-emerald-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tuntas</span>
+                            <span class="inline-flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Remedial</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 card-surface rounded-3xl p-5 space-y-2.5">
+                    <h3 class="text-sm font-extrabold text-slate-900">Distribusi Rentang Nilai</h3>
+                    <div id="recap-dist-bars" class="space-y-2 text-xs"></div>
+                </div>
+
+                <div class="lg:col-span-4 card-surface rounded-3xl p-5 space-y-2.5">
+                    <h3 class="text-sm font-extrabold text-slate-900">Top 5 Soal Paling Sering Salah</h3>
+                    <div id="recap-hardest-list" class="space-y-2 text-xs"></div>
                 </div>
             </div>
 
@@ -975,7 +1309,7 @@
         const KEY_CFG = 'kp_ai_cfg_v4';
         const KEY_RECAP = 'kp_ai_recap_v4';
         const KEY_API = 'kp_ai_apikey_v4';
-        const DEFAULT_API_KEY = "";
+        const DEFAULT_API_KEY = "AQ.Ab8RN6JYhnL8AGGVeGPt5U1yoJgCXHVA0w6PBPTv4K3xlK8VMA";
 
         const memFallback = {};
         const safeStorage = {
@@ -1060,6 +1394,14 @@
         let ljkScanning = false;
         let ljkShowCrops = true;
         let ljkOnlyRemedial = false;
+
+        let voiceQueue = [];
+        let voiceStudents = [];
+        let voiceOnlyRemedial = false;
+        let voiceMediaRecorder = null;
+        let voiceRecChunks = [];
+        let voiceRecInterval = null;
+        let voiceRecSeconds = 0;
 
         let batchGroups = [];
         let batchRunning = false;
@@ -2617,7 +2959,7 @@ ATURAN KETAT:
                 const card = document.createElement('div');
                 card.className = 'rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden flex flex-col shadow-2xs';
                 card.innerHTML = `
-                    <div class="relative aspect-3/4 bg-slate-200">
+                    <div class="relative aspect-3/4 bg-slate-200 ${item.status === 'scanning' ? 'scan-beam-active' : ''}">
                         <img src="${item.rawDataUrl}" alt="LJK ${idx + 1}" class="w-full h-full object-cover">
                         <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${stBadge}">#${idx + 1}</span>
                         <div class="absolute bottom-1.5 right-1.5 flex gap-1">
@@ -4686,7 +5028,7 @@ Tugas Anda:
                 card.className = `card-surface rounded-3xl p-4 sm:p-5 space-y-3.5 ${isRemedial ? 'border-amber-300 ring-1 ring-amber-200/70' : (done ? 'border-emerald-200' : '')}`;
 
                 const thumbs = g.sheets.map((s, sIdx) => `
-                    <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-3/4">
+                    <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-3/4 ${s.status === 'scanning' || g.status === 'scanning' ? 'scan-beam-active' : ''}">
                         <img src="${s.rawDataUrl}" alt="Lbr ${sIdx + 1}" class="w-full h-full object-cover">
                         <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded-md bg-slate-900/80 text-white text-[9px] font-bold">Lbr ${sIdx + 1}</span>
                         <div class="absolute bottom-1 inset-x-1 flex justify-between gap-0.5">
@@ -4926,6 +5268,465 @@ Tugas Anda:
         }
 
         // =========================================================================
+        // TAB 4 (SUARA): KOREKSI OTOMATIS DARI FILE SUARA / REKAMAN MIKROFON
+        // =========================================================================
+        function readFileAsBase64Audio(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => {
+                    const dataUrl = String(r.result || '');
+                    const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+                    resolve({ dataUrl, base64: b64 });
+                };
+                r.onerror = () => reject(new Error('Gagal membaca file audio'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        function inferAudioMimeType(file) {
+            if (file.type && file.type.startsWith('audio/')) return file.type;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const map = {
+                mp3: 'audio/mp3',
+                wav: 'audio/wav',
+                m4a: 'audio/mp4',
+                aac: 'audio/aac',
+                ogg: 'audio/ogg',
+                oga: 'audio/ogg',
+                webm: 'audio/webm',
+                flac: 'audio/flac'
+            };
+            return map[ext] || 'audio/mp3';
+        }
+
+        async function handleVoiceFiles(fileList) {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+            for (const f of files) {
+                if (f.size > 22 * 1024 * 1024) {
+                    showToast(`File ${f.name} melebihi 22 MB. Kompres atau potong rekaman.`, 'warning');
+                    continue;
+                }
+                const { dataUrl, base64 } = await readFileAsBase64Audio(f);
+                voiceQueue.push({
+                    name: f.name,
+                    mimeType: inferAudioMimeType(f),
+                    sizeLabel: `${(f.size / (1024 * 1024)).toFixed(2)} MB`,
+                    dataUrl,
+                    base64,
+                    status: 'ready'
+                });
+            }
+            renderVoiceQueue();
+        }
+
+        function renderVoiceQueue() {
+            const wrap = document.getElementById('voice-queue-wrap');
+            const list = document.getElementById('voice-queue-list');
+            const cnt = document.getElementById('voice-queue-count');
+            if (!voiceQueue.length) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            cnt.textContent = `${voiceQueue.length} File Audio Siap Dipindai`;
+            list.innerHTML = '';
+
+            voiceQueue.forEach((a, idx) => {
+                const stBadge = a.status === 'done'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : (a.status === 'scanning' ? 'bg-amber-100 text-amber-800' : (a.status === 'error' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-700'));
+                const row = document.createElement('div');
+                row.className = 'rounded-2xl border border-slate-200 bg-white p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${stBadge}">#${idx + 1} · ${a.status === 'done' ? 'Selesai' : (a.status === 'scanning' ? 'Memindai...' : (a.status === 'error' ? 'Gagal' : 'Siap'))}</span>
+                            <span class="text-xs font-bold text-slate-800 truncate">${esc(a.name)}</span>
+                            <span class="text-[10px] text-slate-400 font-mono shrink-0">${esc(a.sizeLabel)}</span>
+                        </div>
+                        <audio controls src="${a.dataUrl}" class="w-full h-8"></audio>
+                    </div>
+                    <button type="button" data-vdel="${idx}" class="btn-press self-end sm:self-center px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold shrink-0">✕ Hapus</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        async function callGeminiAudioGrade(audioItem) {
+            const activeOpts = getActiveOpts();
+            const optStr = activeOpts.join(', ');
+            const namesHint = (document.getElementById('voice-names-hint')?.value || '').trim();
+            const hintSection = namesHint
+                ? `
+DAFTAR NAMA SISWA RESMI (cocokkan ejaan nama yang terdengar dengan daftar ini bila mirip):
+${namesHint}
+`
+                : '';
+
+            const systemInstruction = `Anda adalah asisten koreksi jawaban siswa berbasis audio presisi tinggi.
+Guru membacakan data jawaban siswa untuk soal pilihan ganda nomor 1 sampai ${appConfig.questionCount} (opsi sah: ${optStr}).
+Satu rekaman audio bisa berisi SATU siswa atau BANYAK siswa sekaligus secara berurutan.
+${hintSection}
+ATURAN KETAT:
+1. Pisahkan setiap siswa ke dalam elemen array "students" sesuai urutan yang diucapkan. Jika nama tidak disebutkan, isi "Siswa".
+2. Untuk setiap siswa, ekstrak semua nomor soal (1..${appConfig.questionCount}) beserta huruf jawaban yang diucapkan (${optStr}) ke dalam "answers".
+3. Jika untuk satu nomor diucapkan dua opsi (misalnya "nomor 3 A dan C" atau "AC"), masukkan keduanya ke "selected": ["A", "C"].
+4. Jika ucapan kurang jelas/ragu-ragu atau ada ralat (misal "eh bukan B, maksudnya C"), gunakan jawaban ralat final dan set "uncertain": true jika masih meragukan beserta "reason" singkat.
+5. Isi "transcriptSummary" dengan ringkasan singkat ucapan untuk siswa tersebut.`;
+
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts: [
+                        { text: `Dengarkan rekaman suara ini dengan teliti, pisahkan tiap nama anak, nomor soal (1..${appConfig.questionCount}), dan jawaban (${optStr}) ke dalam JSON.` },
+                        { inlineData: { mimeType: audioItem.mimeType, data: audioItem.base64 } }
+                    ]
+                }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: {
+                    thinkingConfig: { thinkingLevel: 'low' },
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            students: {
+                                type: 'ARRAY',
+                                items: {
+                                    type: 'OBJECT',
+                                    properties: {
+                                        studentName: { type: 'STRING' },
+                                        transcriptSummary: { type: 'STRING' },
+                                        answers: {
+                                            type: 'ARRAY',
+                                            items: {
+                                                type: 'OBJECT',
+                                                properties: {
+                                                    q: { type: 'INTEGER' },
+                                                    selected: { type: 'ARRAY', items: { type: 'STRING', enum: activeOpts } },
+                                                    uncertain: { type: 'BOOLEAN' },
+                                                    reason: { type: 'STRING' }
+                                                },
+                                                required: ['q', 'selected', 'uncertain', 'reason']
+                                            }
+                                        }
+                                    },
+                                    required: ['studentName', 'transcriptSummary', 'answers']
+                                }
+                            }
+                        },
+                        required: ['students']
+                    }
+                }
+            };
+
+            const apiKey = getApiKey();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                const errJson = await res.json().catch(() => ({}));
+                throw new Error(errJson?.error?.message || `HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Respon AI kosong');
+            return safeParseJsonResponse(text);
+        }
+
+        async function runVoiceBatchScan() {
+            if (!voiceQueue.length) return showToast('Unggah atau rekam suara terlebih dahulu.', 'warning');
+            const btn = document.getElementById('btn-voice-scan');
+            const pBox = document.getElementById('voice-progress-box');
+            btn.disabled = true;
+            pBox.classList.remove('hidden');
+
+            const newStudents = [];
+            for (let i = 0; i < voiceQueue.length; i++) {
+                const a = voiceQueue[i];
+                a.status = 'scanning';
+                renderVoiceQueue();
+                const pct = Math.round((i / voiceQueue.length) * 100);
+                document.getElementById('voice-progress-text').textContent = `Mentranskrip & mengoreksi ${a.name} (${i + 1}/${voiceQueue.length})...`;
+                document.getElementById('voice-progress-pct').textContent = `${pct}%`;
+                document.getElementById('voice-progress-bar').style.width = `${pct}%`;
+
+                try {
+                    const parsed = await callGeminiAudioGrade(a);
+                    const list = Array.isArray(parsed.students) ? parsed.students : [];
+                    list.forEach((st, sIdx) => {
+                        const ansMap = new Map();
+                        (st.answers || []).forEach(ans => {
+                            if (ans.q >= 1 && ans.q <= appConfig.questionCount) {
+                                ansMap.set(ans.q, {
+                                    selected: normOpts(ans.selected, 5),
+                                    aiUncertain: Boolean(ans.uncertain),
+                                    aiReason: ans.reason || ''
+                                });
+                            }
+                        });
+                        const items = [];
+                        for (let q = 1; q <= appConfig.questionCount; q++) {
+                            const m = ansMap.get(q);
+                            items.push({
+                                nomor: q,
+                                selected: m ? m.selected : [],
+                                audit: null,
+                                aiUncertain: m ? m.aiUncertain : false,
+                                aiReason: m ? m.aiReason : 'Tidak disebut di audio',
+                                doubleCheckDiff: false,
+                                verified: false
+                            });
+                        }
+                        const sum = computeStudentSummary(items);
+                        newStudents.push({
+                            studentName: (st.studentName || '').trim() || `Siswa ${newStudents.length + 1}`,
+                            transcriptSummary: st.transcriptSummary || '',
+                            sourceAudio: a.name,
+                            items: sum.items,
+                            totalScore: sum.totalScore,
+                            finalGrade: sum.finalGrade,
+                            fullCount: sum.fullCount,
+                            partialCount: sum.partialCount,
+                            zeroCount: sum.zeroCount,
+                            checkCount: sum.checkCount,
+                            expanded: list.length === 1 && voiceQueue.length === 1
+                        });
+                    });
+                    a.status = 'done';
+                } catch (err) {
+                    a.status = 'error';
+                    showToast(`Audio ${a.name} gagal: ${err.message}`, 'error');
+                }
+                renderVoiceQueue();
+            }
+
+            if (newStudents.length) {
+                voiceStudents = [...voiceStudents, ...newStudents];
+            }
+            document.getElementById('voice-progress-pct').textContent = '100%';
+            document.getElementById('voice-progress-bar').style.width = '100%';
+            btn.disabled = false;
+            pBox.classList.add('hidden');
+            renderVoiceResults();
+            if (newStudents.length) {
+                showToast(`${newStudents.length} siswa berhasil dikoreksi dari rekaman suara!`, 'success');
+            }
+        }
+
+        function buildVoiceQuestionItemHtml(st, gIdx, it, qIdx) {
+            const opts = getActiveOpts();
+            const oBtns = opts.map(o => {
+                const c = getOptionCircleClass(o, it.selected, it.kunci, true);
+                return `<button type="button" data-vedit="1" data-g="${gIdx}" data-q="${qIdx}" data-o="${o}" class="${c}">${o}</button>`;
+            }).join('');
+            const scBadge = it.score === 1 ? 'bg-emerald-100 text-emerald-800' : (it.score === 0.5 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-800');
+            const isDual = Boolean(it.kunci && it.kunci.length === 2);
+
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="font-extrabold text-slate-800 w-6 shrink-0">${it.nomor}.</span>
+                        <span class="text-[11px] font-semibold text-slate-600">
+                            Anak: <strong class="text-slate-900">${fmtOpts(it.selected)}</strong>
+                            <span class="text-slate-300 mx-0.5">|</span>
+                            Kunci: <strong class="${isDual ? 'text-purple-700' : 'text-emerald-700'}">${fmtOpts(it.kunci)}</strong>
+                        </span>
+                        ${it.needsCheck ? `<span class="text-[10px] font-bold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded shrink-0">⚠ ${esc(it.checkNote)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${oBtns}
+                        <button type="button" data-vclear="1" data-g="${gIdx}" data-q="${qIdx}" class="btn-press w-7 h-7 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 inline-flex items-center justify-center" title="Kosongkan">−</button>
+                        <span class="w-8 py-0.5 text-center font-extrabold rounded-full text-[11px] ${scBadge}">${fmtNum(it.score)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateVoiceQuestionInPlace(gIdx, qIdx) {
+            const st = voiceStudents[gIdx];
+            if (!st) return;
+            const it = st.items[qIdx];
+            const isRemedial = st.finalGrade < appConfig.kkm;
+            const gradeEl = document.getElementById(`voice-grade-${gIdx}`);
+            const scoreEl = document.getElementById(`voice-score-${gIdx}`);
+            const partEl = document.getElementById(`voice-partial-${gIdx}`);
+            if (gradeEl) {
+                gradeEl.textContent = `Nilai: ${fmtNum(st.finalGrade)}`;
+                gradeEl.className = `px-2.5 py-1 rounded-xl ${isRemedial ? 'bg-rose-600' : 'bg-indigo-600'} text-white font-extrabold text-sm`;
+            }
+            if (scoreEl) scoreEl.textContent = `Skor ${fmtNum(st.totalScore)}/${appConfig.questionCount}`;
+            if (partEl) partEl.textContent = `(Parsial: ${st.partialCount})`;
+
+            const qCard = document.getElementById(`voice-q-card-${gIdx}-${it.nomor}`);
+            if (qCard) {
+                qCard.className = `px-3 py-2 text-xs ${it.needsCheck ? 'bg-amber-50/90' : 'bg-white'}`;
+                qCard.innerHTML = buildVoiceQuestionItemHtml(st, gIdx, it, qIdx);
+            }
+        }
+
+        function renderVoiceResults() {
+            const sec = document.getElementById('voice-result-section');
+            if (!voiceStudents.length) {
+                sec.classList.add('hidden');
+                return;
+            }
+            sec.classList.remove('hidden');
+
+            const avg = Math.round((voiceStudents.reduce((a, b) => a + b.finalGrade, 0) / voiceStudents.length) * 10) / 10;
+            const remCnt = voiceStudents.filter(s => s.finalGrade < appConfig.kkm).length;
+            document.getElementById('voice-done-summary').textContent =
+                `✓ ${voiceStudents.length} siswa terdeteksi • Rata-rata: ${fmtNum(avg)} • Tuntas: ${voiceStudents.length - remCnt} | Remedial (< ${appConfig.kkm}): ${remCnt}`;
+
+            const remBtn = document.getElementById('btn-voice-filter-remedial');
+            if (remBtn) {
+                remBtn.textContent = voiceOnlyRemedial
+                    ? `👥 Tampilkan Semua (${voiceStudents.length})`
+                    : `⚠️ Hanya Siswa Remedial (< KKM: ${remCnt})`;
+                remBtn.className = voiceOnlyRemedial
+                    ? 'btn-press px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-xs'
+                    : 'btn-press px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs sm:text-sm';
+            }
+
+            const grid = document.getElementById('voice-cards-grid');
+            grid.innerHTML = '';
+
+            voiceStudents.forEach((st, gIdx) => {
+                const isRemedial = st.finalGrade < appConfig.kkm;
+                if (voiceOnlyRemedial && !isRemedial) return;
+
+                const card = document.createElement('div');
+                card.className = `card-surface rounded-3xl p-4 sm:p-5 space-y-3 ${isRemedial ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-emerald-200'}`;
+
+                let editorHtml = '';
+                if (st.expanded) {
+                    editorHtml = `
+                        <div class="mt-2 space-y-2">
+                            ${renderOptionLegendHtml()}
+                            <div class="border border-slate-200 rounded-2xl max-h-96 overflow-y-auto divide-y divide-slate-200">
+                                ${st.items.map((it, qIdx) => `<div id="voice-q-card-${gIdx}-${it.nomor}" class="px-3 py-2 text-xs ${it.needsCheck ? 'bg-amber-50/90' : 'bg-white'}">${buildVoiceQuestionItemHtml(st, gIdx, it, qIdx)}</div>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0 font-mono">#${gIdx + 1}</span>
+                        <input type="text" data-vname="${gIdx}" value="${esc(st.studentName)}" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 text-xs sm:text-sm font-extrabold outline-none">
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 truncate max-w-[10rem]" title="${esc(st.sourceAudio)}">🎙️ ${esc(st.sourceAudio)}</span>
+                    </div>
+                    ${st.transcriptSummary ? `<div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5"><strong>Transkrip AI:</strong> ${esc(st.transcriptSummary)}</div>` : ''}
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-2xl p-2.5 border border-slate-200/80">
+                        <div class="flex items-center gap-2">
+                            <span id="voice-grade-${gIdx}" class="px-2.5 py-1 rounded-xl ${isRemedial ? 'bg-rose-600' : 'bg-indigo-600'} text-white font-extrabold text-sm">Nilai: ${fmtNum(st.finalGrade)}</span>
+                            <span id="voice-score-${gIdx}" class="text-xs font-bold text-slate-700 font-mono">Skor ${fmtNum(st.totalScore)}/${appConfig.questionCount}</span>
+                            <span id="voice-partial-${gIdx}" class="text-[11px] text-amber-700 font-bold">(Parsial: ${st.partialCount})</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${isRemedial ? `<button type="button" data-vremedial="${gIdx}" class="btn-press px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-2xs">✨ Remedial</button>` : ''}
+                            <button type="button" data-vwa="${gIdx}" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 hover:bg-emerald-100">💬 WA</button>
+                            <button type="button" data-vslip="${gIdx}" class="btn-press px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-800 hover:bg-indigo-100">🧾 Slip</button>
+                            <button type="button" data-vtoggle="${gIdx}" class="btn-press px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-indigo-700 hover:bg-indigo-50">${st.expanded ? 'Tutup ▲' : 'Edit ▼'}</button>
+                        </div>
+                    </div>
+                    ${editorHtml}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('btn-voice-record');
+            const lbl = document.getElementById('voice-rec-label');
+            const dot = document.getElementById('voice-rec-dot');
+            const timerEl = document.getElementById('voice-rec-timer');
+
+            if (voiceMediaRecorder && voiceMediaRecorder.state === 'recording') {
+                voiceMediaRecorder.stop();
+                clearInterval(voiceRecInterval);
+                lbl.textContent = 'Rekam Suara';
+                dot.classList.remove('dot-live');
+                timerEl.classList.add('hidden');
+                btn.classList.remove('ring-4', 'ring-rose-300');
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                return showToast('Browser tidak mendukung rekaman mikrofon langsung. Gunakan tombol Pilih File Suara.', 'warning');
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/ogg');
+                voiceRecChunks = [];
+                voiceMediaRecorder = new MediaRecorder(stream, { mimeType });
+
+                voiceMediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) voiceRecChunks.push(e.data);
+                };
+                voiceMediaRecorder.onstop = async () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(voiceRecChunks, { type: mimeType });
+                    const ext = mimeType.includes('mp4') ? 'm4a' : (mimeType.includes('ogg') ? 'ogg' : 'webm');
+                    const file = new File([blob], `Rekaman_Suara_${voiceQueue.length + 1}.${ext}`, { type: mimeType });
+                    await handleVoiceFiles([file]);
+                    showToast('Rekaman suara ditambahkan ke antrean!', 'success');
+                };
+
+                voiceMediaRecorder.start();
+                voiceRecSeconds = 0;
+                timerEl.textContent = '00:00';
+                timerEl.classList.remove('hidden');
+                lbl.textContent = 'Hentikan Rekaman';
+                dot.classList.add('dot-live');
+                btn.classList.add('ring-4', 'ring-rose-300');
+
+                voiceRecInterval = setInterval(() => {
+                    voiceRecSeconds++;
+                    const mm = String(Math.floor(voiceRecSeconds / 60)).padStart(2, '0');
+                    const ss = String(voiceRecSeconds % 60).padStart(2, '0');
+                    timerEl.textContent = `${mm}:${ss}`;
+                }, 1000);
+            } catch (err) {
+                const helpBox = document.getElementById('voice-mic-help-box');
+                if (helpBox) helpBox.classList.remove('hidden');
+                showToast(`Gagal mengakses mikrofon: ${err.message}`, 'error');
+            }
+        }
+
+        function buildRecordsFromVoiceStudents() {
+            return voiceStudents.map((st, idx) => ({
+                id: 'voice_' + Date.now() + '_' + idx,
+                studentName: st.studentName,
+                examName: appConfig.examName,
+                questionCount: appConfig.questionCount,
+                kkm: appConfig.kkm,
+                totalScore: st.totalScore,
+                finalGrade: st.finalGrade,
+                fullCount: st.fullCount,
+                partialCount: st.partialCount,
+                zeroCount: st.zeroCount,
+                items: st.items
+            }));
+        }
+
+        function saveAllVoiceToRecap() {
+            const recs = buildRecordsFromVoiceStudents();
+            if (!recs.length) return showToast('Belum ada hasil koreksi suara.', 'warning');
+            recs.forEach(rec => {
+                const idx = classRecap.findIndex(r => r.studentName.toLowerCase() === rec.studentName.toLowerCase());
+                if (idx >= 0) classRecap[idx] = rec;
+                else classRecap.push(rec);
+            });
+            saveRecap();
+            showToast(`${recs.length} nilai siswa dari rekaman suara disimpan ke Rekap!`, 'success');
+        }
+
+        // =========================================================================
         // TAB 4: REKAP NILAI & EKSPOR EXCEL (.XLSX)
         // =========================================================================
         function renderRecap() {
@@ -4938,6 +5739,7 @@ Tugas Anda:
                 emptyEl.classList.remove('hidden');
                 contentEl.classList.add('hidden');
                 if (remPanel) remPanel.classList.add('hidden');
+                const anPanel = document.getElementById('recap-analytics-panel'); if (anPanel) anPanel.classList.add('hidden');
                 document.getElementById('stat-count').textContent = '0';
                 document.getElementById('stat-avg').textContent = '0';
                 document.getElementById('stat-max').textContent = '0';
@@ -4989,7 +5791,61 @@ Tugas Anda:
             document.getElementById('stat-avg').textContent = fmtNum(avg);
             document.getElementById('stat-max').textContent = fmtNum(Math.max(...grades));
             document.getElementById('stat-min').textContent = fmtNum(Math.min(...grades));
-            document.getElementById('stat-pass').textContent = `${Math.round((passed / grades.length) * 100)}%`;
+            const passPct = Math.round((passed / grades.length) * 100);
+            document.getElementById('stat-pass').textContent = `${passPct}%`;
+
+            // Update Visual Analytics Dashboard
+            const anPanel = document.getElementById('recap-analytics-panel');
+            if (anPanel) {
+                anPanel.classList.remove('hidden');
+                const circ = 251.2;
+                const arc = document.getElementById('recap-donut-arc');
+                if (arc) arc.style.strokeDashoffset = String(circ * (1 - passPct / 100));
+                document.getElementById('recap-donut-pct').textContent = `${passPct}%`;
+                document.getElementById('recap-donut-desc').textContent = `${passed} Tuntas · ${grades.length - passed} Remedial (KKM ${appConfig.kkm})`;
+
+                const bins = [
+                    { label: '85 – 100', cnt: grades.filter(g => g >= 85).length, color: 'bg-emerald-500' },
+                    { label: '75 – 84', cnt: grades.filter(g => g >= 75 && g < 85).length, color: 'bg-cyan-500' },
+                    { label: '60 – 74', cnt: grades.filter(g => g >= 60 && g < 75).length, color: 'bg-amber-500' },
+                    { label: '< 60', cnt: grades.filter(g => g < 60).length, color: 'bg-rose-500' }
+                ];
+                document.getElementById('recap-dist-bars').innerHTML = bins.map(b => {
+                    const w = Math.round((b.cnt / grades.length) * 100);
+                    return `
+                        <div class="flex items-center gap-2">
+                            <span class="w-14 font-mono text-[11px] font-bold text-slate-600 shrink-0">${b.label}</span>
+                            <div class="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                                <div class="h-full ${b.color} rounded-full transition-all duration-500" style="width:${w}%"></div>
+                            </div>
+                            <span class="w-10 text-right font-mono text-[11px] font-extrabold text-slate-700">${b.cnt}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const qErrs = [];
+                for (let q = 0; q < appConfig.questionCount; q++) {
+                    let wrong = 0;
+                    classRecap.forEach(r => {
+                        const it = r.items && r.items[q];
+                        if (!it || it.score < 1) wrong++;
+                    });
+                    if (wrong > 0) qErrs.push({ nomor: q + 1, pct: Math.round((wrong / classRecap.length) * 100), wrong });
+                }
+                qErrs.sort((a, b) => b.pct - a.pct);
+                const top5 = qErrs.slice(0, 5);
+                document.getElementById('recap-hardest-list').innerHTML = top5.length
+                    ? top5.map(q => `
+                        <div class="flex items-center gap-2">
+                            <span class="w-12 font-mono text-[11px] font-extrabold text-rose-600 shrink-0">No. ${q.nomor}</span>
+                            <div class="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full" style="width:${q.pct}%"></div>
+                            </div>
+                            <span class="w-16 text-right font-mono text-[11px] font-bold text-slate-600">${q.pct}% (${q.wrong})</span>
+                        </div>
+                    `).join('')
+                    : '<p class="text-xs text-emerald-600 font-semibold">Semua soal dijawab benar 100%!</p>';
+            }
 
             const n = appConfig.questionCount;
             const table = document.getElementById('recap-matrix-table');
@@ -5284,6 +6140,22 @@ Tugas Anda:
         // INISIALISASI EVENT LISTENER
         // =========================================================================
         function initApp() {
+            const KEY_THEME = 'kp_ai_theme_v2';
+            const applyTheme = (theme) => {
+                const isDark = theme === 'dark';
+                document.body.classList.toggle('theme-dark', isDark);
+                const iconEl = document.getElementById('theme-toggle-icon');
+                const lblEl = document.getElementById('theme-toggle-label');
+                if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+                if (lblEl) lblEl.textContent = isDark ? 'Mode Terang' : 'Mode Futuristik';
+                safeStorage.setItem(KEY_THEME, theme);
+            };
+            applyTheme(safeStorage.getItem(KEY_THEME) || 'light');
+            document.getElementById('btn-theme-toggle').onclick = () => {
+                const next = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+                applyTheme(next);
+            };
+
             loadState();
 
             document.getElementById('exam-name-input').value = appConfig.examName;
@@ -5543,6 +6415,13 @@ Tugas Anda:
                 document.getElementById('ljk-result-section').classList.add('hidden');
                 renderLjkQueue();
             };
+            document.getElementById('btn-ljk-expand-all').onclick = () => {
+                const done = ljkQueue.filter(e => e.status === 'done');
+                if (!done.length) return;
+                const anyCollapsed = done.some(e => !e.expanded);
+                done.forEach(e => { e.expanded = anyCollapsed; });
+                renderLjkBatchResults();
+            };
             document.getElementById('btn-ljk-toggle-crops').onclick = () => {
                 ljkShowCrops = !ljkShowCrops;
                 renderLjkBatchResults();
@@ -5720,6 +6599,13 @@ Tugas Anda:
             document.getElementById('btn-batch-xlsx').onclick = () => {
                 exportRecordsToXlsx(buildRecordsFromDoneBatch(), 'KoreksiMassal');
             };
+            document.getElementById('btn-batch-expand-all').onclick = () => {
+                const done = batchGroups.filter(g => g.status === 'done');
+                if (!done.length) return;
+                const anyCollapsed = done.some(g => !g.expanded);
+                done.forEach(g => { g.expanded = anyCollapsed; });
+                renderBatchWorkspace();
+            };
             document.getElementById('btn-batch-toggle-crops').onclick = () => {
                 batchShowCrops = !batchShowCrops;
                 renderBatchWorkspace();
@@ -5874,6 +6760,139 @@ Tugas Anda:
                     g.zeroCount = sum.zeroCount;
                     g.checkCount = sum.checkCount;
                     preserveScrollAnchor(ed, () => updateBatchQuestionInPlace(gIdx, qIdx));
+                }
+            };
+
+            // Tab 4 (Koreksi Suara) Event Listeners
+            document.getElementById('btn-voice-upload').onclick = () => document.getElementById('voice-files-input').click();
+            document.getElementById('voice-files-input').onchange = (e) => {
+                handleVoiceFiles(e.target.files);
+                e.target.value = '';
+            };
+            document.getElementById('btn-voice-record').onclick = toggleVoiceRecording;
+            document.getElementById('voice-queue-list').onclick = (e) => {
+                const del = e.target.closest('button[data-vdel]');
+                if (del) {
+                    voiceQueue.splice(parseInt(del.dataset.vdel, 10), 1);
+                    renderVoiceQueue();
+                }
+            };
+            document.getElementById('btn-voice-scan').onclick = runVoiceBatchScan;
+            document.getElementById('btn-voice-reset').onclick = () => {
+                voiceQueue = [];
+                voiceStudents = [];
+                voiceOnlyRemedial = false;
+                renderVoiceQueue();
+                renderVoiceResults();
+            };
+            document.getElementById('btn-voice-expand-all').onclick = () => {
+                if (!voiceStudents.length) return;
+                const anyCollapsed = voiceStudents.some(s => !s.expanded);
+                voiceStudents.forEach(s => { s.expanded = anyCollapsed; });
+                renderVoiceResults();
+            };
+            document.getElementById('btn-voice-filter-remedial').onclick = () => {
+                voiceOnlyRemedial = !voiceOnlyRemedial;
+                renderVoiceResults();
+            };
+            document.getElementById('btn-voice-xlsx').onclick = () => {
+                exportRecordsToXlsx(buildRecordsFromVoiceStudents(), 'KoreksiSuara');
+            };
+            document.getElementById('btn-voice-save-all').onclick = saveAllVoiceToRecap;
+
+            document.getElementById('voice-cards-grid').oninput = (e) => {
+                if (e.target.dataset.vname !== undefined) {
+                    voiceStudents[parseInt(e.target.dataset.vname, 10)].studentName = e.target.value;
+                }
+            };
+            document.getElementById('voice-cards-grid').onclick = (e) => {
+                const vrem = e.target.closest('button[data-vremedial]');
+                if (vrem) {
+                    const st = voiceStudents[parseInt(vrem.dataset.vremedial, 10)];
+                    if (st) {
+                        openRemedialModal({
+                            studentName: st.studentName,
+                            examName: appConfig.examName,
+                            questionCount: appConfig.questionCount,
+                            kkm: appConfig.kkm,
+                            totalScore: st.totalScore,
+                            finalGrade: st.finalGrade,
+                            fullCount: st.fullCount,
+                            partialCount: st.partialCount,
+                            zeroCount: st.zeroCount,
+                            items: st.items
+                        });
+                    }
+                    return;
+                }
+                const vwa = e.target.closest('button[data-vwa]');
+                if (vwa) {
+                    const st = voiceStudents[parseInt(vwa.dataset.vwa, 10)];
+                    if (st) {
+                        copyWhatsAppForRecord({
+                            studentName: st.studentName,
+                            examName: appConfig.examName,
+                            questionCount: appConfig.questionCount,
+                            kkm: appConfig.kkm,
+                            totalScore: st.totalScore,
+                            finalGrade: st.finalGrade,
+                            fullCount: st.fullCount,
+                            partialCount: st.partialCount,
+                            zeroCount: st.zeroCount,
+                            items: st.items
+                        });
+                    }
+                    return;
+                }
+                const vslip = e.target.closest('button[data-vslip]');
+                if (vslip) {
+                    const st = voiceStudents[parseInt(vslip.dataset.vslip, 10)];
+                    if (st) {
+                        openSlipModal({
+                            studentName: st.studentName,
+                            examName: appConfig.examName,
+                            questionCount: appConfig.questionCount,
+                            kkm: appConfig.kkm,
+                            totalScore: st.totalScore,
+                            finalGrade: st.finalGrade,
+                            fullCount: st.fullCount,
+                            partialCount: st.partialCount,
+                            zeroCount: st.zeroCount,
+                            items: st.items
+                        });
+                    }
+                    return;
+                }
+                const tog = e.target.closest('button[data-vtoggle]');
+                if (tog) {
+                    const gIdx = parseInt(tog.dataset.vtoggle, 10);
+                    voiceStudents[gIdx].expanded = !voiceStudents[gIdx].expanded;
+                    preserveScrollAnchor(tog, () => renderVoiceResults());
+                    return;
+                }
+                const ed = e.target.closest('button[data-vedit], button[data-vclear]');
+                if (ed) {
+                    const gIdx = parseInt(ed.dataset.g, 10);
+                    const qIdx = parseInt(ed.dataset.q, 10);
+                    const st = voiceStudents[gIdx];
+                    const it = st.items[qIdx];
+                    if (ed.dataset.vedit) {
+                        const o = ed.dataset.o;
+                        const cur = [...it.selected];
+                        it.selected = cur.includes(o) ? cur.filter(x => x !== o) : normOpts([...cur, o], 2);
+                    } else {
+                        it.selected = [];
+                    }
+                    it.verified = true;
+                    const sum = computeStudentSummary(st.items);
+                    st.items = sum.items;
+                    st.totalScore = sum.totalScore;
+                    st.finalGrade = sum.finalGrade;
+                    st.fullCount = sum.fullCount;
+                    st.partialCount = sum.partialCount;
+                    st.zeroCount = sum.zeroCount;
+                    st.checkCount = sum.checkCount;
+                    preserveScrollAnchor(ed, () => updateVoiceQuestionInPlace(gIdx, qIdx));
                 }
             };
 
