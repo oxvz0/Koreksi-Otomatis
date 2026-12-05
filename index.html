@@ -614,7 +614,7 @@
             <div class="flex items-center gap-2 flex-wrap">
                 <span id="header-mode-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80">Mode: Seimbang</span>
                 <span id="header-key-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-mono">Kunci 20/20</span>
-                <button type="button" id="btn-install-pwa" class="hidden btn-press px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-xs text-xs font-extrabold flex items-center gap-1.5" title="Pasang Aplikasi ke Layar Utama">
+                <button type="button" id="btn-install-pwa" class="btn-press px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-xs text-xs font-extrabold flex items-center gap-1.5" title="Pasang Aplikasi ke Layar Utama">
                     <span>📲</span>
                     <span>Install App</span>
                 </button>
@@ -5979,6 +5979,13 @@ ATURAN KETAT:
                 if (manLink) manLink.href = URL.createObjectURL(blob);
             } catch (e) {}
 
+            if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                const btn = document.getElementById('btn-install-pwa');
+                if (btn) btn.classList.add('hidden');
+            }
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPwaPrompt = e;
@@ -7339,7 +7346,7 @@ ATURAN KETAT:
             // Master Daftar Kelas & PWA Event Listeners
             document.getElementById('btn-install-pwa').onclick = async () => {
                 if (!deferredPwaPrompt) {
-                    return showToast('Gunakan menu browser (⋮ → Install app / Add to Home Screen) untuk memasang aplikasi.', 'info');
+                    return showToast('Di Chrome Android: ketuk menu ⋮ (kanan atas) → pilih "Tambahkan ke layar utama" / "Install app".', 'info');
                 }
                 deferredPwaPrompt.prompt();
                 await deferredPwaPrompt.userChoice;
