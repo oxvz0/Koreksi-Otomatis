@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Koreksi Otomatis">
     <link id="pwa-manifest-link" rel="manifest" href="">
+    <link id="pwa-favicon" rel="icon" type="image/png" href="">
     <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -237,6 +238,15 @@
         body.theme-dark #slip-modal-body .text-slate-600 {
             color: #0f172a !important;
         }
+        body.theme-dark .bg-gradient-to-b.from-slate-50 {
+            background-image: linear-gradient(to bottom, rgba(6, 11, 22, 0.92), rgba(15, 23, 42, 0.88)) !important;
+            background-color: #060b16 !important;
+            border-color: rgba(56, 189, 248, 0.28) !important;
+        }
+        body.theme-dark .bg-gradient-to-r.from-amber-50 {
+            background-image: linear-gradient(to right, rgba(120, 53, 15, 0.36), rgba(154, 52, 18, 0.28)) !important;
+            border-color: rgba(245, 158, 11, 0.45) !important;
+        }
         body.theme-dark ::-webkit-scrollbar-thumb { background: #334155; }
         body.theme-dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
@@ -328,6 +338,19 @@
                 <div id="cam-student-status" class="text-sm font-bold truncate mt-0.5">Siap Memotret Lembar Jawaban</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="cam-autocrop-btn" class="hidden btn-press px-2.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold shadow-xs" title="Deteksi & Potong Bagian Kertas Saja">
+                    ✂️ Crop Kertas: ON
+                </button>
+                <button type="button" id="cam-live-mode-btn" class="hidden btn-press px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold shadow-xs" title="Pilih: Langsung Koreksi Otomatis atau Live Photo Saja">
+                    📸 Live Photo Saja
+                </button>
+                <button type="button" id="cam-auto-toggle-btn" class="hidden btn-press px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold shadow-xs">
+                    ⚡ Auto: ON
+                </button>
+                <button type="button" id="cam-fullscreen-btn" class="btn-press px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1" title="Layar Penuh Kamera">
+                    <span>⛶</span>
+                    <span class="hidden sm:inline">Full</span>
+                </button>
                 <button type="button" id="cam-switch-btn" class="btn-press px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5" title="Ganti Kamera Depan/Belakang">
                     <span>🔄</span>
                     <span class="hidden sm:inline">Putar Kamera</span>
@@ -342,14 +365,23 @@
             <video id="cam-video" autoplay playsinline muted class="w-full h-full object-contain"></video>
             <canvas id="cam-capture-canvas" class="hidden"></canvas>
 
+            <!-- Kotak Deteksi Kertas Real-Time (CamScanner Style) -->
+            <div id="cam-doc-box" class="hidden pointer-events-none absolute border-2 border-emerald-400 bg-emerald-400/10 rounded-lg transition-all duration-150 shadow-[0_0_16px_rgba(52,211,153,0.45)]"></div>
+
             <!-- Bingkai Panduan Sudut Siku -->
             <div class="pointer-events-none absolute inset-6 sm:inset-12 border border-white/20 rounded-2xl">
                 <div class="absolute -top-0.5 -left-0.5 w-7 h-7 border-t-4 border-l-4 border-indigo-400 rounded-tl-xl"></div>
                 <div class="absolute -top-0.5 -right-0.5 w-7 h-7 border-t-4 border-r-4 border-indigo-400 rounded-tr-xl"></div>
                 <div class="absolute -bottom-0.5 -left-0.5 w-7 h-7 border-b-4 border-l-4 border-indigo-400 rounded-bl-xl"></div>
                 <div class="absolute -bottom-0.5 -right-0.5 w-7 h-7 border-b-4 border-r-4 border-indigo-400 rounded-br-xl"></div>
+                <div id="cam-auto-pill" class="hidden absolute top-3 inset-x-0 text-center">
+                    <span id="cam-auto-pill-text" class="px-3.5 py-1.5 rounded-full bg-slate-950/85 text-cyan-300 border border-cyan-400/40 text-xs font-extrabold backdrop-blur-xs shadow-lg">🔍 Menunggu kertas stabil...</span>
+                </div>
+                <div id="cam-auto-result-banner" class="hidden absolute top-14 inset-x-4 text-center">
+                    <span id="cam-auto-result-text" class="inline-block px-4 py-2 rounded-2xl bg-emerald-600/95 text-white text-xs sm:text-sm font-extrabold shadow-xl border border-emerald-300/50"></span>
+                </div>
                 <div class="absolute bottom-3 inset-x-0 text-center">
-                    <span class="px-3 py-1 rounded-full bg-slate-950/75 text-white/90 text-[11px] font-semibold backdrop-blur-xs">Posisikan lembar jawaban tegak lurus di dalam bingkai</span>
+                    <span id="cam-guide-text" class="px-3 py-1 rounded-full bg-slate-950/75 text-white/90 text-[11px] font-semibold backdrop-blur-xs">Posisikan lembar jawaban tegak lurus di dalam bingkai</span>
                 </div>
             </div>
 
@@ -367,6 +399,21 @@
                 <button type="button" id="cam-native-trigger" class="btn-press px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-extrabold text-sm shadow-lg">
                     📸 Buka Kamera Perangkat
                 </button>
+            </div>
+        </div>
+
+        <!-- Kontrol Zoom Kamera Live -->
+        <div class="px-4 py-2 bg-slate-900/90 border-t border-white/10 text-white">
+            <div class="max-w-xl mx-auto flex items-center gap-2.5">
+                <span class="text-[11px] font-bold text-slate-300 shrink-0">🔍 Zoom:</span>
+                <input type="range" id="cam-zoom-slider" min="1" max="3" step="0.1" value="1" class="flex-1 accent-cyan-400 cursor-pointer">
+                <span id="cam-zoom-val" class="text-xs font-mono font-extrabold text-cyan-300 w-10 text-right">1.0×</span>
+                <div class="flex gap-1 shrink-0">
+                    <button type="button" data-czoom="1" class="czoom-btn px-2 py-0.5 rounded-md bg-cyan-500 text-slate-950 text-[10px] font-extrabold">1×</button>
+                    <button type="button" data-czoom="1.5" class="czoom-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold">1.5×</button>
+                    <button type="button" data-czoom="2" class="czoom-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold">2×</button>
+                    <button type="button" data-czoom="3" class="czoom-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold">3×</button>
+                </div>
             </div>
         </div>
 
@@ -490,6 +537,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="remedial-copy-btn" type="button" class="btn-press px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200">💬 Salin Teks Soal</button>
                     <button id="remedial-print-btn" type="button" class="btn-press px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">🖨️ Cetak</button>
+                    <button id="remedial-docx-btn" type="button" class="btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-sky-600 hover:bg-sky-700 shadow-xs">📘 Unduh DOCX (21,59×33,02 cm)</button>
                     <button id="remedial-pdf-btn" type="button" class="btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs">📄 Unduh PDF Lembar Remedial</button>
                 </div>
             </div>
@@ -553,6 +601,7 @@
                 <button id="mass-remedial-close2" type="button" class="btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Tutup</button>
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="mass-remedial-print-btn" type="button" class="btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">🖨️ Cetak Semua</button>
+                    <button id="mass-remedial-docx-btn" type="button" class="btn-press px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-sky-600 hover:bg-sky-700 shadow-xs">📘 Buat &amp; Unduh 1 File DOCX</button>
                     <button id="mass-remedial-download-btn" type="button" class="btn-press px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-xs">📄 Buat &amp; Unduh 1 File PDF</button>
                 </div>
             </div>
@@ -595,67 +644,70 @@
         </div>
     </div>
 
-    <!-- Header Utama Glassmorphic -->
+    <!-- Header Utama Ringkas & Glassmorphic -->
     <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-3.5">
-                <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
-                    <i data-lucide="scan-eye" class="w-5 h-5"></i>
-                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white dot-live" title="AI Vision Siap"></span>
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0 border border-indigo-200/70">
+                    <img id="app-header-logo" src="" alt="Logo Koreksi Otomatis" class="w-full h-full object-cover">
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white dot-live" title="Siap"></span>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Koreksi Otomatis</h1>
-                        <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-2xs">Vision &amp; Remedial</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900">Koreksi Otomatis</h1>
+                        <span id="header-mode-badge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/80">Mode: Seimbang</span>
+                        <span id="header-key-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-mono">Kunci 20/20</span>
                     </div>
-                    <p id="header-meta" class="text-xs text-slate-500 font-medium mt-0.5">Penilaian Harian • 20 Soal (A–D) • KKM 75 • Seimbang (Presisi Warna)</p>
+                    <p id="header-meta" class="text-[11px] text-slate-500 font-medium truncate">Penilaian Harian • 20 Soal (A–D) • KKM 75</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span id="header-mode-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80">Mode: Seimbang</span>
-                <span id="header-key-badge" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-mono">Kunci 20/20</span>
-                <button type="button" id="btn-install-pwa" class="btn-press px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-xs text-xs font-extrabold flex items-center gap-1.5" title="Pasang Aplikasi ke Layar Utama">
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="btn-install-pwa" class="btn-press px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-xs text-[11px] font-extrabold flex items-center gap-1" title="Pasang Aplikasi ke Layar Utama">
                     <span>📲</span>
-                    <span>Install App</span>
+                    <span class="hidden md:inline">Install App</span>
                 </button>
-                <button type="button" id="btn-open-classes" class="btn-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5" title="Kelola Master Daftar Kelas">
+                <button type="button" id="btn-open-classes" class="btn-press px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-[11px] font-bold flex items-center gap-1" title="Kelola Master Daftar Kelas">
                     <span>👥</span>
-                    <span>Daftar Kelas</span>
+                    <span class="hidden sm:inline">Kelas</span>
                 </button>
-                <button type="button" id="btn-theme-toggle" class="btn-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5" title="Ganti Tema Gelap/Terang">
-                    <span id="theme-toggle-icon">☀️</span>
-                    <span id="theme-toggle-label">Mode Terang</span>
+                <button type="button" id="btn-fullscreen-toggle" class="btn-press px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-[11px] font-bold flex items-center gap-1" title="Mode Layar Penuh">
+                    <span id="fs-toggle-icon">⛶</span>
+                    <span id="fs-toggle-label" class="hidden md:inline">Layar Penuh</span>
                 </button>
-                <button type="button" id="btn-open-apikey" class="btn-press px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-xs font-bold flex items-center gap-1.5">
+                <button type="button" id="btn-theme-toggle" class="btn-press px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-[11px] font-bold flex items-center gap-1" title="Ganti Tema Gelap/Terang">
+                    <span id="theme-toggle-icon">🌙</span>
+                    <span id="theme-toggle-label" class="hidden md:inline">Mode Futuristik</span>
+                </button>
+                <button type="button" id="btn-open-apikey" class="btn-press px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs text-[11px] font-bold flex items-center gap-1" title="Pengaturan Gemini API Key">
                     <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
-                    <span>API Key</span>
+                    <span class="hidden sm:inline">API Key</span>
                 </button>
             </div>
         </div>
 
-        <!-- Navigasi 4 Langkah Modern -->
-        <nav class="max-w-6xl mx-auto px-4 pb-3">
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-slate-200/60 p-1.5 rounded-2xl border border-slate-200/80">
-                <button type="button" data-tab="kunci" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-2">
-                    <span class="w-5 h-5 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-extrabold inline-flex items-center justify-center">1</span>
-                    <span>Kunci &amp; Mode</span>
+        <!-- Navigasi 5 Langkah Ringkas -->
+        <nav class="max-w-6xl mx-auto px-3 sm:px-4 pb-2">
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 bg-slate-200/60 p-1 rounded-2xl border border-slate-200/80">
+                <button type="button" data-tab="kunci" class="tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-1.5">
+                    <span class="w-4 h-4 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-extrabold inline-flex items-center justify-center">1</span>
+                    <span>Kunci</span>
                 </button>
-                <button type="button" data-tab="ljk" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
-                    <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
-                    <span>Cetak &amp; LJK OMR</span>
+                <button type="button" data-tab="ljk" class="tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                    <span class="w-4 h-4 rounded-md bg-slate-300/70 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+                    <span>LJK OMR</span>
                 </button>
-                <button type="button" data-tab="massal" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
-                    <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">3</span>
-                    <span>Koreksi Massal</span>
+                <button type="button" data-tab="massal" class="tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                    <span class="w-4 h-4 rounded-md bg-slate-300/70 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center">3</span>
+                    <span>Massal</span>
                 </button>
-                <button type="button" data-tab="suara" class="tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
-                    <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">4</span>
-                    <span>Koreksi Suara</span>
+                <button type="button" data-tab="suara" class="tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                    <span class="w-4 h-4 rounded-md bg-slate-300/70 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center">4</span>
+                    <span>Suara</span>
                 </button>
-                <button type="button" data-tab="rekap" class="col-span-2 sm:col-span-1 tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
-                    <span class="w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center">5</span>
-                    <span>Rekap &amp; Excel</span>
-                    <span id="rekap-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-indigo-600 text-white font-extrabold">0</span>
+                <button type="button" data-tab="rekap" class="col-span-2 sm:col-span-1 tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+                    <span class="w-4 h-4 rounded-md bg-slate-300/70 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center">5</span>
+                    <span>Rekap</span>
+                    <span id="rekap-badge" class="px-1.5 py-0.2 text-[10px] rounded-full bg-indigo-600 text-white font-extrabold">0</span>
                 </button>
             </div>
         </nav>
@@ -857,13 +909,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <!-- KOLOM KIRI: CETAK KERTAS LJK A4 -->
                 <div class="lg:col-span-5 card-surface rounded-3xl p-5 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
                         <div>
                             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">1. Cetak Kertas LJK (A4)</h3>
                             <p class="text-[11px] text-slate-500 mt-0.5">Tata letak A4 presisi dengan 4 kotak marker sudut OMR.</p>
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold font-mono">A4 PORTRAIT</span>
+                        <button type="button" id="btn-ljk-toggle-print" class="btn-press px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold shrink-0">Sembunyikan ▲</button>
                     </div>
+                    <div id="ljk-print-body" class="space-y-4">
 
                     <div class="space-y-2.5">
                         <div>
@@ -899,6 +952,7 @@
                         <span>🧪</span>
                         <span>Unduh Contoh LJK Terisi (Untuk Uji OMR)</span>
                     </button>
+                    </div>
                 </div>
 
                 <!-- KOLOM KANAN: KOREKSI MASSAL LJK BERBASIS OMR (S.D. 30 SISWA) -->
@@ -950,9 +1004,9 @@
                                 <i data-lucide="image-plus" class="w-4 h-4 pointer-events-none"></i>
                                 <span class="pointer-events-none">Pilih Foto LJK (Maks 30)</span>
                             </button>
-                            <button type="button" id="btn-ljk-burst" data-open-burst="ljk" class="btn-press px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-extrabold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
-                                <span class="pointer-events-none">📸</span>
-                                <span class="pointer-events-none">Kamera Beruntun LJK</span>
+                            <button type="button" id="btn-ljk-auto-cam" data-open-burst="auto-ljk" class="btn-press px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
+                                <span class="pointer-events-none">⚡</span>
+                                <span class="pointer-events-none">Live Auto-Scan OMR</span>
                             </button>
                         </div>
                     </div>
@@ -1071,9 +1125,9 @@
                             <p id="batch-cap-text" class="text-xs text-slate-600 font-medium">Kapasitas: hingga 30 siswa × 3 lembar = 90 foto sekaligus.</p>
                             <div class="flex flex-wrap justify-center gap-2">
                                 <button type="button" id="btn-batch-upload" class="btn-press px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xs">+ Pilih Foto Massal</button>
-                                <button type="button" id="btn-batch-burst" data-open-burst="batch" class="btn-press px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-extrabold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
-                                    <span class="pointer-events-none">📸</span>
-                                    <span class="pointer-events-none">Kamera Beruntun</span>
+                                <button type="button" id="btn-batch-auto-cam" data-open-burst="auto-batch" class="btn-press px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-xs flex items-center gap-1.5">
+                                    <span class="pointer-events-none">⚡</span>
+                                    <span class="pointer-events-none">Live Auto-Scan</span>
                                 </button>
                                 <button type="button" id="btn-batch-clear" class="hidden btn-press px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs sm:text-sm">Hapus Semua</button>
                             </div>
@@ -1399,7 +1453,7 @@
         const KEY_CLASSES = 'kp_ai_classes_v1';
         const KEY_RECAP = 'kp_ai_recap_v4';
         const KEY_API = 'kp_ai_apikey_v4';
-        const DEFAULT_API_KEY = "AQ.Ab8RN6JYhnL8AGGVeGPt5U1yoJgCXHVA0w6PBPTv4K3xlK8VMA";
+        const DEFAULT_API_KEY = "";
 
         const memFallback = {};
         const safeStorage = {
@@ -1516,6 +1570,17 @@
         let camFacing = 'environment';
         let camCaptured = [];
         let camStudentOffset = 0;
+        let camAutoEnabled = true;
+        let camAutoTimer = null;
+        let camAutoPrevFrame = null;
+        let camAutoStableCount = 0;
+        let camAutoWaitMotion = false;
+        let camAutoBusy = false;
+        let camAutoLastCaptureAt = 0;
+        let camLiveAutoGrade = false;
+        let camZoom = 1.0;
+        let camHasHwZoom = false;
+        let camAutoCropDoc = true;
 
         // =========================================================================
         // UTILITAS UMUM, SCROLL ANCHOR & UI HELPERS
@@ -3565,9 +3630,9 @@ ATURAN KETAT:
             }
 
             const { jsPDF } = jspdfLib;
-            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [215.9, 330.2] });
             const marginL = 15;
-            const usableW = 180;
+            const usableW = 185.9;
             const kkmVal = rec.kkm ?? appConfig.kkm;
             const tuntas = rec.finalGrade >= kkmVal;
             let y = 15;
@@ -4116,7 +4181,7 @@ Tugas Anda:
         ol.soal-list { margin: 0; padding-left: 22px; font-size: 12pt; }
         @media print {
             body { padding: 0; }
-            @page { size: A4 portrait; margin: 15mm; }
+            @page { size: 21.59cm 33.02cm; margin: 15mm; }
         }
     </style>
 </head>
@@ -4169,9 +4234,9 @@ Tugas Anda:
             const includeKey = Boolean(document.getElementById('remedial-include-key-pdf')?.checked);
             const babTitle = getRemedialBabTitle(rec);
             const { jsPDF } = jspdfLib;
-            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [215.9, 330.2] });
             const marginL = 15;
-            const usableW = 180;
+            const usableW = 185.9;
             let y = 12;
 
             // Kop Surat Resmi (exact PNG dari Format Remedial PH.docx, rasio 1634 x 330)
@@ -4183,9 +4248,9 @@ Tugas Anda:
             doc.setFont('times', 'bold');
             doc.setFontSize(12);
             doc.setTextColor(0, 0, 0);
-            doc.text('REMEDIAL SUMATIF LINGKUP MATERI', 105, y, { align: 'center' });
+            doc.text('REMEDIAL SUMATIF LINGKUP MATERI', 107.95, y, { align: 'center' });
             y += 5.5;
-            doc.text(babTitle, 105, y, { align: 'center' });
+            doc.text(babTitle, 107.95, y, { align: 'center' });
             y += 5;
 
             // Tabel Identitas (dirender via canvas agar aksara Mandarin 姓名/课目/日期 tampil presisi)
@@ -4218,7 +4283,7 @@ Tugas Anda:
                 const wrapped = doc.splitTextToSize(String(it.soal_isian_singkat || ''), usableW - 9);
                 const blockH = wrapped.length * 5.5 + 3.5;
 
-                if (y + blockH > 280) {
+                if (y + blockH > 312) {
                     doc.addPage();
                     y = 18;
                 }
@@ -4251,7 +4316,7 @@ Tugas Anda:
                     const wKey = doc.splitTextToSize(keyLine, usableW);
                     const wMod = doc.splitTextToSize(modLine, usableW);
                     const needH = (wKey.length + wMod.length) * 4.8 + 4;
-                    if (ky + needH > 280) {
+                    if (ky + needH > 312) {
                         doc.addPage();
                         ky = 16;
                     }
@@ -4405,6 +4470,230 @@ Tugas Anda:
             modal.classList.add('flex');
         }
 
+        // =========================================================================
+        // GENERATOR FILE .DOCX MURNI (KERTAS 21,59 cm x 33,02 cm / F4)
+        // =========================================================================
+        const _crc32Table = (() => {
+            const t = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                t[n] = c >>> 0;
+            }
+            return t;
+        })();
+
+        function computeCrc32(u8) {
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < u8.length; i++) crc = _crc32Table[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+
+        function buildZipBlob(entries) {
+            const te = new TextEncoder();
+            const localParts = [];
+            const centralParts = [];
+            let offset = 0;
+
+            entries.forEach(ent => {
+                const nameBytes = te.encode(ent.name);
+                const data = ent.data instanceof Uint8Array ? ent.data : te.encode(ent.data);
+                const crc = computeCrc32(data);
+
+                const lfh = new Uint8Array(30 + nameBytes.length);
+                const lv = new DataView(lfh.buffer);
+                lv.setUint32(0, 0x04034b50, true);
+                lv.setUint16(4, 20, true);
+                lv.setUint16(6, 0x0800, true);
+                lv.setUint16(8, 0, true);
+                lv.setUint16(10, 0, true);
+                lv.setUint16(12, 0, true);
+                lv.setUint32(14, crc, true);
+                lv.setUint32(18, data.length, true);
+                lv.setUint32(22, data.length, true);
+                lv.setUint16(26, nameBytes.length, true);
+                lv.setUint16(28, 0, true);
+                lfh.set(nameBytes, 30);
+
+                localParts.push(lfh, data);
+
+                const cdh = new Uint8Array(46 + nameBytes.length);
+                const cv = new DataView(cdh.buffer);
+                cv.setUint32(0, 0x02014b50, true);
+                cv.setUint16(4, 20, true);
+                cv.setUint16(6, 20, true);
+                cv.setUint16(8, 0x0800, true);
+                cv.setUint16(10, 0, true);
+                cv.setUint16(12, 0, true);
+                cv.setUint16(14, 0, true);
+                cv.setUint32(16, crc, true);
+                cv.setUint32(20, data.length, true);
+                cv.setUint32(24, data.length, true);
+                cv.setUint16(28, nameBytes.length, true);
+                cv.setUint16(30, 0, true);
+                cv.setUint16(32, 0, true);
+                cv.setUint16(34, 0, true);
+                cv.setUint16(36, 0, true);
+                cv.setUint32(38, 0, true);
+                cv.setUint32(42, offset, true);
+                cdh.set(nameBytes, 46);
+
+                centralParts.push(cdh);
+                offset += lfh.length + data.length;
+            });
+
+            const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+            const eocd = new Uint8Array(22);
+            const ev = new DataView(eocd.buffer);
+            ev.setUint32(0, 0x06054b50, true);
+            ev.setUint16(4, 0, true);
+            ev.setUint16(6, 0, true);
+            ev.setUint16(8, entries.length, true);
+            ev.setUint16(10, entries.length, true);
+            ev.setUint32(12, cdSize, true);
+            ev.setUint32(16, offset, true);
+            ev.setUint16(20, 0, true);
+
+            return new Blob([...localParts, ...centralParts, eocd], {
+                type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            });
+        }
+
+        function xmlEsc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        function dataUriToUint8(dataUri) {
+            const b64 = String(dataUri).split(',')[1] || '';
+            const bin = atob(b64);
+            const u8 = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            return u8;
+        }
+
+        function buildRemedialDocxBlob(bundle, includeKey, customMapel = '', customBab = '') {
+            const kopBytes = dataUriToUint8(REMEDIAL_KOP_DATA_URI);
+            const emuCx = 6692400; // 18.59 cm
+            const emuCy = 1353348; // proporsional 900x182
+            const dateStr = formatIndoDate();
+
+            let docBody = '';
+            bundle.forEach(({ rec, items }, bIdx) => {
+                if (bIdx > 0) {
+                    docBody += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+                }
+                const mapelName = customMapel || rec.examName || appConfig.examName;
+                const babTitle = customBab || `BAB (${mapelName})`;
+
+                // Kop Surat Gambar
+                docBody += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${emuCx}" cy="${emuCy}"/><wp:docPr id="${bIdx + 1}" name="KopSurat"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${bIdx + 1}" name="kop.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdKop"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emuCx}" cy="${emuCy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+
+                // Judul
+                docBody += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="24"/></w:rPr><w:t>REMEDIAL SUMATIF LINGKUP MATERI</w:t></w:r></w:p>`;
+                docBody += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="24"/></w:rPr><w:t>${xmlEsc(babTitle)}</w:t></w:r></w:p>`;
+
+                // Tabel Identitas (Total 10540 twips = 18.59 cm)
+                const mkCell = (w, textHtml, vMerge = null) => {
+                    const vm = vMerge === 'restart' ? '<w:vMerge w:val="restart"/>' : (vMerge === 'cont' ? '<w:vMerge/>' : '');
+                    return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${vm}<w:tcBorders><w:top w:val="single" w:sz="6" w:color="000000"/><w:left w:val="single" w:sz="6" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:color="000000"/><w:right w:val="single" w:sz="6" w:color="000000"/></w:tcBorders><w:tcMar><w:top w:w="70" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${textHtml}</w:p></w:tc>`;
+                };
+                const rTxt = (t, bold = false) => `<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Noto Serif CJK SC"/>${bold ? '<w:b/>' : ''}<w:sz w:val="23"/></w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`;
+
+                docBody += `<w:tbl><w:tblPr><w:tblW w:w="10540" w:type="dxa"/></w:tblPr>`;
+                docBody += `<w:tr>${mkCell(2700, rTxt('Nama', true) + rTxt(' Name 姓名'))}${mkCell(6240, rTxt(rec.studentName))}${mkCell(1600, rTxt('Nilai:'), 'restart')}</w:tr>`;
+                docBody += `<w:tr>${mkCell(2700, rTxt('Mapel', true) + rTxt(' Subject 课目'))}${mkCell(6240, rTxt(mapelName))}${mkCell(1600, '', 'cont')}</w:tr>`;
+                docBody += `<w:tr>${mkCell(2700, rTxt('Tanggal', true) + rTxt(' Date 日期'))}${mkCell(6240, rTxt(dateStr))}${mkCell(1600, '', 'cont')}</w:tr>`;
+                docBody += `</w:tbl>`;
+
+                // Petunjuk
+                docBody += `<w:p><w:pPr><w:spacing w:before="220" w:after="120"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:u w:val="single"/><w:sz w:val="23"/></w:rPr><w:t>Lengkapilah dengan jawaban yang tepat!</w:t></w:r></w:p>`;
+
+                // Soal Isian Singkat
+                items.forEach((it, qIdx) => {
+                    docBody += `<w:p><w:pPr><w:ind w:left="360" w:hanging="360"/><w:spacing w:after="120" w:line="300" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="23"/></w:rPr><w:t xml:space="preserve">${qIdx + 1}.  ${xmlEsc(it.soal_isian_singkat)}</w:t></w:r></w:p>`;
+                });
+            });
+
+            if (includeKey) {
+                docBody += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+                docBody += `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="24"/></w:rPr><w:t>KUNCI JAWABAN REMEDIAL (KHUSUS GURU)</w:t></w:r></w:p>`;
+                bundle.forEach(({ rec, items }) => {
+                    docBody += `<w:p><w:pPr><w:spacing w:before="120" w:after="60"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:b/><w:sz w:val="22"/></w:rPr><w:t>${xmlEsc(rec.studentName)} (Nilai Awal: ${xmlEsc(fmtNum(rec.finalGrade))})</w:t></w:r></w:p>`;
+                    items.forEach((it, qIdx) => {
+                        docBody += `<w:p><w:pPr><w:ind w:left="360"/><w:spacing w:after="60"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="21"/></w:rPr><w:t xml:space="preserve">${qIdx + 1}. [Asal No.${it.nomor_asli}] Kunci: ${xmlEsc(it.kunci_jawaban_singkat)} (${xmlEsc(it.keterangan_modifikasi)})</w:t></w:r></w:p>`;
+                    });
+                });
+            }
+
+            // Ukuran Kertas 21.59 cm (12240 twips) x 33.02 cm (18720 twips)
+            const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+  <w:body>
+    ${docBody}
+    <w:sectPr>
+      <w:pgSz w:w="12240" w:h="18720"/>
+      <w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+            const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="jpg" ContentType="image/jpeg"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+            const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+            const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdKop" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/kop.jpg"/>
+</Relationships>`;
+
+            return buildZipBlob([
+                { name: '[Content_Types].xml', data: contentTypesXml },
+                { name: '_rels/.rels', data: rootRelsXml },
+                { name: 'word/document.xml', data: documentXml },
+                { name: 'word/_rels/document.xml.rels', data: docRelsXml },
+                { name: 'word/media/kop.jpg', data: kopBytes }
+            ]);
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadRemedialDocx() {
+            if (!activeRemedialRecord || !activeRemedialItems.length) {
+                return showToast('Belum ada soal remedial untuk diunduh.', 'warning');
+            }
+            const rec = activeRemedialRecord;
+            const includeKey = Boolean(document.getElementById('remedial-include-key-pdf')?.checked);
+            const mapelName = getRemedialMapelName(rec);
+            const babTitle = getRemedialBabTitle(rec);
+            const blob = buildRemedialDocxBlob([{ rec, items: activeRemedialItems }], includeKey, mapelName, babTitle);
+            const safeName = String(rec.studentName || 'Siswa').replace(/[^a-zA-Z0-9_-]+/g, '_');
+            triggerBlobDownload(blob, `Soal_Remedial_${safeName}.docx`);
+            showToast(`DOCX Soal Remedial ${rec.studentName} (21,59×33,02 cm) berhasil diunduh!`, 'success');
+        }
+
         async function runMassRemedialExport(mode) {
             const checkedIndices = Array.from(document.querySelectorAll('.mass-rem-cb:checked')).map(cb => parseInt(cb.value, 10));
             if (!checkedIndices.length) {
@@ -4422,9 +4711,11 @@ Tugas Anda:
             const pPct = document.getElementById('mass-remedial-progress-pct');
             const pBar = document.getElementById('mass-remedial-progress-bar');
             const dlBtn = document.getElementById('mass-remedial-download-btn');
+            const dxBtn = document.getElementById('mass-remedial-docx-btn');
             const prBtn = document.getElementById('mass-remedial-print-btn');
 
             dlBtn.disabled = true;
+            if (dxBtn) dxBtn.disabled = true;
             prBtn.disabled = true;
             pBox.classList.remove('hidden');
 
@@ -4452,7 +4743,12 @@ Tugas Anda:
                     return;
                 }
 
-                if (mode === 'pdf') {
+                if (mode === 'docx') {
+                    const blob = buildRemedialDocxBlob(bundle, includeKey, customMapel, customBab);
+                    const safeMapel = String(customMapel || appConfig.examName || 'Mapel').replace(/[^a-zA-Z0-9_-]+/g, '_');
+                    triggerBlobDownload(blob, `Remedial_Massal_${safeMapel}_${bundle.length}_Siswa.docx`);
+                    showToast(`DOCX Remedial Massal (${bundle.length} siswa, 21,59×33,02 cm) berhasil diunduh!`, 'success');
+                } else if (mode === 'pdf') {
                     const jspdfLib = window.jspdf;
                     if (!jspdfLib || !jspdfLib.jsPDF) {
                         showToast('Library PDF belum siap.', 'error');
@@ -4477,9 +4773,9 @@ Tugas Anda:
                         doc.setFont('times', 'bold');
                         doc.setFontSize(12);
                         doc.setTextColor(0, 0, 0);
-                        doc.text('REMEDIAL SUMATIF LINGKUP MATERI', 105, y, { align: 'center' });
+                        doc.text('REMEDIAL SUMATIF LINGKUP MATERI', 107.95, y, { align: 'center' });
                         y += 5.5;
-                        doc.text(babTitle, 105, y, { align: 'center' });
+                        doc.text(babTitle, 107.95, y, { align: 'center' });
                         y += 5;
 
                         const identDataUrl = renderRemedialIdentityTableCanvas(
@@ -4506,7 +4802,7 @@ Tugas Anda:
                             const numPrefix = `${qIdx + 1}.`;
                             const wrapped = doc.splitTextToSize(String(it.soal_isian_singkat || ''), usableW - 9);
                             const blockH = wrapped.length * 5.5 + 3.5;
-                            if (y + blockH > 280) {
+                            if (y + blockH > 312) {
                                 doc.addPage();
                                 y = 18;
                             }
@@ -4534,7 +4830,7 @@ Tugas Anda:
                         ky += 6;
 
                         bundle.forEach(({ rec, items }) => {
-                            if (ky > 265) { doc.addPage(); ky = 16; }
+                            if (ky > 296) { doc.addPage(); ky = 16; }
                             doc.setFont('times', 'bold');
                             doc.setFontSize(10.5);
                             doc.text(`${rec.studentName} (Nilai Awal: ${fmtNum(rec.finalGrade)})`, marginL, ky);
@@ -4542,7 +4838,7 @@ Tugas Anda:
                             items.forEach((it, qIdx) => {
                                 const line = `${qIdx + 1}. [Asal No.${it.nomor_asli}] Kunci: ${it.kunci_jawaban_singkat}`;
                                 const wrapped = doc.splitTextToSize(line, usableW - 4);
-                                if (ky + wrapped.length * 4.5 > 280) { doc.addPage(); ky = 16; }
+                                if (ky + wrapped.length * 4.5 > 312) { doc.addPage(); ky = 16; }
                                 doc.setFont('times', 'normal');
                                 doc.setFontSize(9.5);
                                 doc.text(wrapped, marginL + 3, ky);
@@ -4627,7 +4923,7 @@ Tugas Anda:
         table.ident td.nilai { width: 15%; vertical-align: top; }
         .instr { font-weight: bold; text-decoration: underline; margin-bottom: 10px; font-size: 12pt; }
         ol.soal-list { margin: 0; padding-left: 22px; font-size: 12pt; }
-        @media print { body { padding: 0; } .sheet { margin-bottom: 0; } @page { size: A4 portrait; margin: 15mm; } }
+        @media print { body { padding: 0; } .sheet { margin-bottom: 0; } @page { size: 21.59cm 33.02cm; margin: 15mm; } }
     </style>
 </head>
 <body>${pagesHtml}${keyHtml}<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300);};<\/script></body>
@@ -4638,6 +4934,7 @@ Tugas Anda:
                 showToast(`Gagal membuat remedial massal: ${err.message}`, 'error');
             } finally {
                 dlBtn.disabled = false;
+                if (dxBtn) dxBtn.disabled = false;
                 prBtn.disabled = false;
                 pBox.classList.add('hidden');
             }
@@ -4670,11 +4967,13 @@ Tugas Anda:
             document.getElementById('cam-total-count').textContent = total;
             const nextBtn = document.getElementById('cam-next-student-btn');
 
-            if (camMode === 'ljk') {
+            if (camMode === 'ljk' || camMode === 'auto-ljk') {
                 const curTotal = ljkQueue.length + total;
                 const names = parseLjkNames();
                 const curName = names[curTotal] || `Siswa ${curTotal + 1}`;
-                document.getElementById('cam-mode-badge').textContent = 'Kamera Beruntun LJK (Maks. 30)';
+                document.getElementById('cam-mode-badge').textContent = camMode === 'auto-ljk'
+                    ? '⚡ Live Auto-Scan LJK OMR (Real-Time)'
+                    : 'Kamera Beruntun LJK (Maks. 30)';
                 document.getElementById('cam-student-status').textContent = `${curName} • Antrean: ${curTotal} / 30 LJK`;
                 nextBtn.classList.add('hidden');
             } else {
@@ -4685,7 +4984,7 @@ Tugas Anda:
                 const sheetInStudent = (grandTotal % sps) + 1;
                 const names = parseBatchNames();
                 const stName = names[studentIdx] || `Siswa ${studentIdx + 1}`;
-                document.getElementById('cam-mode-badge').textContent = `Kamera Massal (${sps} Lbr/Siswa)`;
+                document.getElementById('cam-mode-badge').textContent = camMode === 'auto-batch' ? `⚡ Live Auto-Scan (${sps} Lbr/Siswa)` : `Kamera Massal (${sps} Lbr/Siswa)`;
                 document.getElementById('cam-student-status').textContent = `${stName} • Lembar ke-${sheetInStudent} dari ${sps}`;
                 nextBtn.classList.remove('hidden');
             }
@@ -4732,6 +5031,7 @@ Tugas Anda:
                 });
                 videoEl.srcObject = camStream;
                 await videoEl.play().catch(() => {});
+                initCameraZoomCapability();
             } catch (err) {
                 document.getElementById('cam-error-msg').textContent =
                     `Izin kamera browser tidak tersedia (${err.message}). Gunakan tombol kamera perangkat di bawah ini.`;
@@ -4739,8 +5039,369 @@ Tugas Anda:
             }
         }
 
-        function openBurstCamera(mode) {
+        function initCameraZoomCapability() {
+            camZoom = 1.0;
+            camHasHwZoom = false;
+            const slider = document.getElementById('cam-zoom-slider');
+            const valEl = document.getElementById('cam-zoom-val');
+            const videoEl = document.getElementById('cam-video');
+            if (videoEl) videoEl.style.transform = 'scale(1)';
 
+            const track = camStream?.getVideoTracks?.()[0];
+            if (track && typeof track.getCapabilities === 'function') {
+                const caps = track.getCapabilities();
+                if (caps && caps.zoom && caps.zoom.max > caps.zoom.min) {
+                    camHasHwZoom = true;
+                    if (slider) {
+                        slider.min = String(caps.zoom.min || 1);
+                        slider.max = String(Math.min(4, caps.zoom.max || 3));
+                        slider.step = String(caps.zoom.step || 0.1);
+                    }
+                }
+            }
+            if (!camHasHwZoom && slider) {
+                slider.min = '1'; slider.max = '3'; slider.step = '0.1';
+            }
+            if (slider) slider.value = '1';
+            if (valEl) valEl.textContent = '1.0×';
+            document.querySelectorAll('.czoom-btn').forEach(b => {
+                const act = parseFloat(b.dataset.czoom) === 1;
+                b.className = act
+                    ? 'czoom-btn px-2 py-0.5 rounded-md bg-cyan-500 text-slate-950 text-[10px] font-extrabold'
+                    : 'czoom-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold';
+            });
+        }
+
+        async function applyCameraZoom(val) {
+            camZoom = Math.max(1, Math.min(4, parseFloat(val) || 1));
+            const slider = document.getElementById('cam-zoom-slider');
+            const valEl = document.getElementById('cam-zoom-val');
+            const videoEl = document.getElementById('cam-video');
+            if (slider) slider.value = String(camZoom);
+            if (valEl) valEl.textContent = `${camZoom.toFixed(1)}×`;
+
+            document.querySelectorAll('.czoom-btn').forEach(b => {
+                const act = Math.abs(parseFloat(b.dataset.czoom) - camZoom) < 0.08;
+                b.className = act
+                    ? 'czoom-btn px-2 py-0.5 rounded-md bg-cyan-500 text-slate-950 text-[10px] font-extrabold'
+                    : 'czoom-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold';
+            });
+
+            if (camHasHwZoom && camStream) {
+                const track = camStream.getVideoTracks()[0];
+                if (track) {
+                    try {
+                        await track.applyConstraints({ advanced: [{ zoom: camZoom }] });
+                        if (videoEl) videoEl.style.transform = 'scale(1)';
+                        return;
+                    } catch (e) {
+                        camHasHwZoom = false;
+                    }
+                }
+            }
+            if (videoEl) {
+                videoEl.style.transform = `scale(${camZoom})`;
+                videoEl.style.transformOrigin = 'center center';
+            }
+        }
+
+        function detectPaperBoundsFromGray(gray, w, h) {
+            // Estimasi kecerahan kertas di tengah frame (40% tengah)
+            const samples = [];
+            for (let y = Math.floor(h * 0.30); y < Math.floor(h * 0.70); y += 2) {
+                const rOff = y * w;
+                for (let x = Math.floor(w * 0.30); x < Math.floor(w * 0.70); x += 2) {
+                    samples.push(gray[rOff + x]);
+                }
+            }
+            if (!samples.length) return null;
+            samples.sort((a, b) => a - b);
+            const paperMedian = samples[Math.floor(samples.length * 0.7)];
+            if (paperMedian < 120) return null;
+
+            const paperCutoff = Math.max(95, paperMedian - 48);
+
+            // Hitung rasio piksel kertas per baris dan kolom
+            const rowPaper = new Float32Array(h);
+            for (let y = 0; y < h; y++) {
+                let cnt = 0;
+                const rOff = y * w;
+                for (let x = 0; x < w; x++) {
+                    if (gray[rOff + x] >= paperCutoff) cnt++;
+                }
+                rowPaper[y] = cnt / w;
+            }
+            const colPaper = new Float32Array(w);
+            for (let x = 0; x < w; x++) {
+                let cnt = 0;
+                for (let y = 0; y < h; y++) {
+                    if (gray[y * w + x] >= paperCutoff) cnt++;
+                }
+                colPaper[x] = cnt / h;
+            }
+
+            let top = 0, bottom = h - 1, left = 0, right = w - 1;
+            while (top < h * 0.45 && rowPaper[top] < 0.28) top++;
+            while (bottom > h * 0.55 && rowPaper[bottom] < 0.28) bottom--;
+            while (left < w * 0.45 && colPaper[left] < 0.28) left++;
+            while (right > w * 0.55 && colPaper[right] < 0.28) right--;
+
+            // Tambah padding aman 1.8% agar tepi soal tidak terpotong
+            const padX = Math.round(w * 0.018);
+            const padY = Math.round(h * 0.018);
+            left = Math.max(0, left - padX);
+            top = Math.max(0, top - padY);
+            right = Math.min(w - 1, right + padX);
+            bottom = Math.min(h - 1, bottom + padY);
+
+            const bw = right - left + 1;
+            const bh = bottom - top + 1;
+            const areaRatio = (bw * bh) / (w * h);
+
+            if (bw < w * 0.35 || bh < h * 0.35 || areaRatio < 0.20 || areaRatio > 0.94) {
+                return null;
+            }
+            return {
+                xNorm: left / w,
+                yNorm: top / h,
+                wNorm: bw / w,
+                hNorm: bh / h
+            };
+        }
+
+        function setCamAutoPill(text, tone = 'cyan') {
+            const pill = document.getElementById('cam-auto-pill');
+            const txt = document.getElementById('cam-auto-pill-text');
+            if (!pill || !txt) return;
+            txt.textContent = text;
+            const clsMap = {
+                cyan: 'px-3.5 py-1.5 rounded-full bg-slate-950/85 text-cyan-300 border border-cyan-400/40 text-xs font-extrabold backdrop-blur-xs shadow-lg',
+                emerald: 'px-3.5 py-1.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-400/60 text-xs font-extrabold backdrop-blur-xs shadow-lg',
+                amber: 'px-3.5 py-1.5 rounded-full bg-amber-950/90 text-amber-300 border border-amber-400/50 text-xs font-extrabold backdrop-blur-xs shadow-lg'
+            };
+            txt.className = clsMap[tone] || clsMap.cyan;
+        }
+
+        function stopAutoScanLoop() {
+            if (camAutoTimer) {
+                clearInterval(camAutoTimer);
+                camAutoTimer = null;
+            }
+            camAutoPrevFrame = null;
+            camAutoStableCount = 0;
+            camAutoWaitMotion = false;
+            camAutoBusy = false;
+        }
+
+        function startAutoScanLoop() {
+            stopAutoScanLoop();
+            const isAuto = camMode === 'auto-ljk' || camMode === 'auto-batch';
+            const toggleBtn = document.getElementById('cam-auto-toggle-btn');
+            const pill = document.getElementById('cam-auto-pill');
+            const resBanner = document.getElementById('cam-auto-result-banner');
+            const guideTxt = document.getElementById('cam-guide-text');
+
+            const liveModeBtn = document.getElementById('cam-live-mode-btn');
+            const autoCropBtn = document.getElementById('cam-autocrop-btn');
+            if (autoCropBtn) {
+                autoCropBtn.classList.toggle('hidden', camMode !== 'auto-batch');
+                autoCropBtn.textContent = camAutoCropDoc ? '✂️ Crop Kertas: ON' : '✂️ Crop Kertas: OFF';
+            }
+            const docBox = document.getElementById('cam-doc-box');
+            if (docBox) docBox.classList.add('hidden');
+            if (liveModeBtn) {
+                liveModeBtn.classList.toggle('hidden', camMode !== 'auto-batch');
+                liveModeBtn.textContent = camLiveAutoGrade ? '⚡ Langsung Koreksi' : '📸 Live Photo Saja';
+                liveModeBtn.className = camLiveAutoGrade
+                    ? 'btn-press px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-xs'
+                    : 'btn-press px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold shadow-xs';
+            }
+            if (toggleBtn) toggleBtn.classList.toggle('hidden', !isAuto);
+            if (pill) pill.classList.toggle('hidden', !isAuto);
+            if (resBanner) resBanner.classList.add('hidden');
+            if (!isAuto) {
+                if (guideTxt) guideTxt.textContent = 'Posisikan lembar jawaban tegak lurus di dalam bingkai';
+                return;
+            }
+
+            camAutoEnabled = true;
+            if (toggleBtn) {
+                toggleBtn.textContent = '⚡ Auto: ON';
+                toggleBtn.className = 'btn-press px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold shadow-xs';
+            }
+            if (guideTxt) {
+                guideTxt.textContent = camMode === 'auto-ljk'
+                    ? 'Arahkan ke LJK — otomatis memindai saat 4 kotak sudut terlihat'
+                    : 'Tahan kertas diam ±1 detik — otomatis menangkap frame paling tajam';
+            }
+            setCamAutoPill(camMode === 'auto-ljk' ? '🔍 Mencari 4 marker sudut LJK...' : '🔍 Arahkan ke lembar jawaban...', 'cyan');
+
+            const probeCanvas = document.createElement('canvas');
+            const pCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+
+            camAutoTimer = setInterval(async () => {
+                if (!camAutoEnabled || camAutoBusy) return;
+                const videoEl = document.getElementById('cam-video');
+                if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
+
+                const now = Date.now();
+                if (camMode === 'auto-ljk') {
+                    const pw = 640;
+                    const ph = Math.round((videoEl.videoHeight / videoEl.videoWidth) * pw);
+                    probeCanvas.width = pw;
+                    probeCanvas.height = ph;
+                    pCtx.drawImage(videoEl, 0, 0, pw, ph);
+                    const pData = pCtx.getImageData(0, 0, pw, ph).data;
+                    const gray = new Uint8Array(pw * ph);
+                    for (let i = 0, p = 0; i < pData.length; i += 4, p++) {
+                        gray[p] = (0.299 * pData[i] + 0.587 * pData[i + 1] + 0.114 * pData[i + 2]) | 0;
+                    }
+                    const tl = detectMarkerInRegion(gray, pw, ph, 0, 0, Math.round(pw * 0.28), Math.round(ph * 0.24), 0, 0);
+                    const tr = detectMarkerInRegion(gray, pw, ph, Math.round(pw * 0.72), 0, pw, Math.round(ph * 0.24), pw, 0);
+                    const bl = detectMarkerInRegion(gray, pw, ph, 0, Math.round(ph * 0.76), Math.round(pw * 0.28), ph, 0, ph);
+                    const br = detectMarkerInRegion(gray, pw, ph, Math.round(pw * 0.72), Math.round(ph * 0.76), pw, ph, pw, ph);
+                    const foundAll = Boolean(tl && tr && bl && br);
+
+                    if (camAutoWaitMotion) {
+                        if (!foundAll || (now - camAutoLastCaptureAt > 3800)) {
+                            if (!foundAll) {
+                                camAutoWaitMotion = false;
+                                camAutoStableCount = 0;
+                                setCamAutoPill('🔍 Mencari 4 marker sudut LJK...', 'cyan');
+                            } else {
+                                setCamAutoPill('🔄 Geser ke lembar LJK berikutnya...', 'amber');
+                            }
+                        }
+                        return;
+                    }
+
+                    if (foundAll) {
+                        camAutoStableCount++;
+                        setCamAutoPill(`🟢 4 Marker Terdeteksi (${camAutoStableCount}/2)...`, 'emerald');
+                        if (camAutoStableCount >= 2) {
+                            camAutoBusy = true;
+                            camAutoWaitMotion = true;
+                            camAutoLastCaptureAt = now;
+                            camAutoStableCount = 0;
+                            try {
+                                const captured = captureBurstFrame();
+                                if (captured) {
+                                    setCamAutoPill('⏳ Menilai OMR...', 'amber');
+                                    const res = await runOmrGrading(captured.rawDataUrl);
+                                    const sum = computeStudentSummary(res.items);
+                                    const names = parseLjkNames();
+                                    const idx = ljkQueue.length + camCaptured.length - 1;
+                                    const stName = names[idx] || `Siswa ${idx + 1}`;
+                                    captured._omrPrecomputed = { res, sum, stName };
+                                    const rb = document.getElementById('cam-auto-result-banner');
+                                    const rt = document.getElementById('cam-auto-result-text');
+                                    if (rb && rt) {
+                                        rt.textContent = `✓ ${stName} — Nilai: ${fmtNum(sum.finalGrade)} (Skor ${fmtNum(sum.totalScore)}/${appConfig.questionCount})`;
+                                        rb.classList.remove('hidden');
+                                    }
+                                    setCamAutoPill('✓ Selesai! Ganti ke LJK berikutnya', 'emerald');
+                                }
+                            } catch (e) {
+                                setCamAutoPill('⚠ Gagal baca OMR, coba ulangi posisi', 'amber');
+                            } finally {
+                                camAutoBusy = false;
+                            }
+                        }
+                    } else {
+                        camAutoStableCount = 0;
+                        setCamAutoPill('🔍 Posisikan 4 kotak sudut LJK terlihat utuh...', 'cyan');
+                    }
+                } else if (camMode === 'auto-batch') {
+                    const pw = 240, ph = 180;
+                    probeCanvas.width = pw;
+                    probeCanvas.height = ph;
+                    pCtx.drawImage(videoEl, 0, 0, pw, ph);
+                    const pData = pCtx.getImageData(0, 0, pw, ph).data;
+                    const gray = new Uint8Array(pw * ph);
+                    for (let i = 0, p = 0; i < pData.length; i += 4, p++) {
+                        gray[p] = (0.299 * pData[i] + 0.587 * pData[i + 1] + 0.114 * pData[i + 2]) | 0;
+                    }
+
+                    // Deteksi kepadatan tepi tulisan/angka pada area tengah kertas
+                    let edgeCnt = 0, regCnt = 0;
+                    const x0 = Math.floor(pw * 0.12), x1 = Math.floor(pw * 0.88);
+                    const y0 = Math.floor(ph * 0.10), y1 = Math.floor(ph * 0.90);
+                    for (let y = y0; y < y1; y++) {
+                        const rOff = y * pw;
+                        for (let x = x0; x < x1; x++) {
+                            const idx = rOff + x;
+                            const grad = Math.abs(gray[idx] - gray[idx - 1]) + Math.abs(gray[idx] - gray[idx - pw]);
+                            if (grad >= 30) edgeCnt++;
+                            regCnt++;
+                        }
+                    }
+                    const edgeRatio = regCnt > 0 ? (edgeCnt / regCnt) : 0;
+                    const hasTextOrNumbers = edgeRatio >= 0.015;
+                    const docBoxEl = document.getElementById('cam-doc-box');
+                    if (docBoxEl) {
+                        const bounds = camAutoCropDoc ? detectPaperBoundsFromGray(gray, pw, ph) : null;
+                        if (bounds && hasTextOrNumbers) {
+                            docBoxEl.style.left = `${(bounds.xNorm * 100).toFixed(1)}%`;
+                            docBoxEl.style.top = `${(bounds.yNorm * 100).toFixed(1)}%`;
+                            docBoxEl.style.width = `${(bounds.wNorm * 100).toFixed(1)}%`;
+                            docBoxEl.style.height = `${(bounds.hNorm * 100).toFixed(1)}%`;
+                            docBoxEl.classList.remove('hidden');
+                        } else {
+                            docBoxEl.classList.add('hidden');
+                        }
+                    }
+
+                    if (!camAutoPrevFrame || camAutoPrevFrame.length !== gray.length) {
+                        camAutoPrevFrame = gray;
+                        return;
+                    }
+                    let diffSum = 0;
+                    for (let i = 0; i < gray.length; i++) {
+                        diffSum += Math.abs(gray[i] - camAutoPrevFrame[i]);
+                    }
+                    const meanDiff = diffSum / gray.length;
+                    camAutoPrevFrame = gray;
+
+                    if (camAutoWaitMotion) {
+                        if (meanDiff > 8.5 || !hasTextOrNumbers || (now - camAutoLastCaptureAt > 4200)) {
+                            if (meanDiff > 8.5 || !hasTextOrNumbers) {
+                                camAutoWaitMotion = false;
+                                camAutoStableCount = 0;
+                                setCamAutoPill(hasTextOrNumbers ? '🔍 Tahan diam ±1 detik untuk menangkap...' : '📄 Tidak terdeteksi tulisan/angka — arahkan ke soal', 'cyan');
+                            } else {
+                                setCamAutoPill('🔄 Balik ke lembar / siswa berikutnya...', 'amber');
+                            }
+                        }
+                        return;
+                    }
+
+                    if (!hasTextOrNumbers) {
+                        camAutoStableCount = 0;
+                        setCamAutoPill('📄 Tidak terdeteksi tulisan/angka — jangan ambil foto', 'amber');
+                        return;
+                    }
+
+                    if (meanDiff < 3.4) {
+                        camAutoStableCount++;
+                        setCamAutoPill(`🟢 Tulisan terdeteksi & stabil (${camAutoStableCount}/3)...`, 'emerald');
+                        if (camAutoStableCount >= 3) {
+                            camAutoWaitMotion = true;
+                            camAutoLastCaptureAt = now;
+                            camAutoStableCount = 0;
+                            const captured = captureBurstFrame();
+                            if (captured) {
+                                setCamAutoPill(`✓ Lembar #${camCaptured.length} tertangkap! Balik halaman...`, 'emerald');
+                            }
+                        }
+                    } else {
+                        camAutoStableCount = 0;
+                        setCamAutoPill('🟡 Terdeteksi gerakan — tahan diam sebentar...', 'amber');
+                    }
+                }
+            }, 320);
+        }
+
+        function openBurstCamera(mode) {
             camMode = mode;
             camCaptured = [];
             camStudentOffset = 0;
@@ -4749,7 +5410,7 @@ Tugas Anda:
             const modal = document.getElementById('modal-burst-camera');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            startBurstCameraStream();
+            startBurstCameraStream().then(() => startAutoScanLoop());
         }
 
         function captureBurstFrame() {
@@ -4760,11 +5421,11 @@ Tugas Anda:
                 return;
             }
 
-            if (camMode === 'ljk' && ljkQueue.length + camCaptured.length >= 30) {
+            if ((camMode === 'ljk' || camMode === 'auto-ljk') && ljkQueue.length + camCaptured.length >= 30) {
                 showToast('Batas maksimal 30 LJK dalam 1 antrean tercapai.', 'warning');
-                return;
+                return null;
             }
-            if (camMode === 'batch') {
+            if (camMode === 'batch' || camMode === 'auto-batch') {
                 const sps = getSheetsPerStudent();
                 const existing = batchGroups.reduce((acc, g) => acc + g.sheets.length, 0);
                 if (existing + camCaptured.length >= 30 * sps) {
@@ -4773,10 +5434,52 @@ Tugas Anda:
                 }
             }
 
-            canvas.width = videoEl.videoWidth;
-            canvas.height = videoEl.videoHeight;
+            const vw = videoEl.videoWidth;
+            const vh = videoEl.videoHeight;
+            const effZoom = (!camHasHwZoom && camZoom > 1.01) ? camZoom : 1.0;
+            const zw = Math.round(vw / effZoom);
+            const zh = Math.round(vh / effZoom);
+            const zx = Math.round((vw - zw) / 2);
+            const zy = Math.round((vh - zh) / 2);
+
+            canvas.width = zw;
+            canvas.height = zh;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(videoEl, zx, zy, zw, zh, 0, 0, zw, zh);
+
+            // Auto-crop hanya bagian kertas dokumen jika aktif pada mode massal/auto-batch
+            if (camAutoCropDoc && (camMode === 'auto-batch' || camMode === 'batch')) {
+                try {
+                    const pw = 320;
+                    const ph = Math.max(120, Math.round((zh / zw) * pw));
+                    const pCan = document.createElement('canvas');
+                    pCan.width = pw; pCan.height = ph;
+                    const pCtx = pCan.getContext('2d');
+                    pCtx.drawImage(canvas, 0, 0, pw, ph);
+                    const pData = pCtx.getImageData(0, 0, pw, ph).data;
+                    const gray = new Uint8Array(pw * ph);
+                    for (let i = 0, p = 0; i < pData.length; i += 4, p++) {
+                        gray[p] = (0.299 * pData[i] + 0.587 * pData[i + 1] + 0.114 * pData[i + 2]) | 0;
+                    }
+                    const bounds = detectPaperBoundsFromGray(gray, pw, ph);
+                    if (bounds) {
+                        const cx = Math.round(bounds.xNorm * zw);
+                        const cy = Math.round(bounds.yNorm * zh);
+                        const cw = Math.round(bounds.wNorm * zw);
+                        const ch = Math.round(bounds.hNorm * zh);
+                        if (cw > 120 && ch > 120) {
+                            const cropCan = document.createElement('canvas');
+                            cropCan.width = cw;
+                            cropCan.height = ch;
+                            cropCan.getContext('2d').drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+                            canvas.width = cw;
+                            canvas.height = ch;
+                            canvas.getContext('2d').drawImage(cropCan, 0, 0);
+                        }
+                    }
+                } catch (e) {}
+            }
+
             const rawDataUrl = canvas.toDataURL('image/jpeg', 0.90);
 
             const flash = document.getElementById('cam-flash');
@@ -4785,15 +5488,18 @@ Tugas Anda:
             playShutterBeep();
 
             const idx = camCaptured.length + 1;
-            camCaptured.push({
+            const item = {
                 name: `Kamera_${String(idx).padStart(2, '0')}.jpg`,
                 rawDataUrl,
-                status: camMode === 'ljk' ? 'ready' : 'pending'
-            });
+                status: (camMode === 'ljk' || camMode === 'auto-ljk') ? 'ready' : 'pending'
+            };
+            camCaptured.push(item);
             updateBurstCameraUI();
+            return item;
         }
 
         function finishBurstCamera() {
+            stopAutoScanLoop();
             if (camStream) {
                 camStream.getTracks().forEach(t => t.stop());
                 camStream = null;
@@ -4804,30 +5510,59 @@ Tugas Anda:
 
             if (!camCaptured.length) return;
 
-            if (camMode === 'ljk') {
+            if (camMode === 'ljk' || camMode === 'auto-ljk') {
                 const names = parseLjkNames();
+                let preGradedCount = 0;
                 camCaptured.slice(0, Math.max(0, 30 - ljkQueue.length)).forEach(c => {
                     const idx = ljkQueue.length;
-                    ljkQueue.push({
-                        studentName: names[idx] || `Siswa ${idx + 1}`,
-                        manualName: Boolean(names[idx]),
-                        name: c.name || `LJK_${idx + 1}.jpg`,
-                        rawDataUrl: c.rawDataUrl,
-                        status: 'ready',
-                        allMarkersFound: true,
-                        overlayDataUrl: '',
-                        items: [],
-                        totalScore: 0,
-                        finalGrade: 0,
-                        fullCount: 0,
-                        partialCount: 0,
-                        zeroCount: 0,
-                        checkCount: 0,
-                        expanded: false
-                    });
+                    const pre = c._omrPrecomputed;
+                    if (pre) {
+                        preGradedCount++;
+                        ljkQueue.push({
+                            studentName: names[idx] || pre.stName || `Siswa ${idx + 1}`,
+                            manualName: Boolean(names[idx]),
+                            name: c.name || `LJK_${idx + 1}.jpg`,
+                            rawDataUrl: c.rawDataUrl,
+                            status: 'done',
+                            allMarkersFound: pre.res.allMarkersFound,
+                            overlayDataUrl: pre.res.overlayDataUrl,
+                            items: pre.sum.items,
+                            totalScore: pre.sum.totalScore,
+                            finalGrade: pre.sum.finalGrade,
+                            fullCount: pre.sum.fullCount,
+                            partialCount: pre.sum.partialCount,
+                            zeroCount: pre.sum.zeroCount,
+                            checkCount: pre.sum.checkCount,
+                            expanded: camCaptured.length === 1
+                        });
+                    } else {
+                        ljkQueue.push({
+                            studentName: names[idx] || `Siswa ${idx + 1}`,
+                            manualName: Boolean(names[idx]),
+                            name: c.name || `LJK_${idx + 1}.jpg`,
+                            rawDataUrl: c.rawDataUrl,
+                            status: 'ready',
+                            allMarkersFound: true,
+                            overlayDataUrl: '',
+                            items: [],
+                            totalScore: 0,
+                            finalGrade: 0,
+                            fullCount: 0,
+                            partialCount: 0,
+                            zeroCount: 0,
+                            checkCount: 0,
+                            expanded: false
+                        });
+                    }
                 });
                 renderLjkQueue();
-                showToast(`${camCaptured.length} foto LJK ditambahkan ke antrean!`, 'success');
+                if (preGradedCount > 0) renderLjkBatchResults();
+                showToast(
+                    preGradedCount > 0
+                        ? `${preGradedCount} LJK langsung selesai dinilai secara real-time!`
+                        : `${camCaptured.length} foto LJK ditambahkan ke antrean!`,
+                    'success'
+                );
             } else {
                 const sps = getSheetsPerStudent();
                 const existingPhotos = batchGroups.flatMap(g => g.sheets);
@@ -4853,7 +5588,12 @@ Tugas Anda:
                     });
                 }
                 renderBatchWorkspace();
-                showToast(`${camCaptured.length} foto massal ditambahkan ke antrean!`, 'success');
+                if (camMode === 'auto-batch' && camLiveAutoGrade) {
+                    showToast(`${camCaptured.length} foto tertangkap — langsung memulai koreksi otomatis...`, 'info');
+                    runBatchScan();
+                } else {
+                    showToast(`${camCaptured.length} foto massal ditambahkan ke antrean!`, 'success');
+                }
             }
             camCaptured = [];
         }
@@ -5930,36 +6670,32 @@ ATURAN KETAT:
         }
 
         function setupPwaSupport() {
-            // Buat ikon aplikasi PNG 192x192 & 512x512 secara dinamis agar valid untuk Install App PWA
-            const makeIcon = (size) => {
-                const c = document.createElement('canvas');
-                c.width = size; c.height = size;
-                const ctx = c.getContext('2d');
-                const grad = ctx.createLinearGradient(0, 0, size, size);
-                grad.addColorStop(0, '#4f46e5');
-                grad.addColorStop(1, '#06b6d4');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.roundRect(0, 0, size, size, size * 0.22);
-                ctx.fill();
+            const hdrLogo = document.getElementById('app-header-logo');
+            if (hdrLogo) hdrLogo.src = APP_LOGO_DATA_URI;
 
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = size * 0.08;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.beginPath();
-                ctx.moveTo(size * 0.28, size * 0.52);
-                ctx.lineTo(size * 0.44, size * 0.68);
-                ctx.lineTo(size * 0.74, size * 0.34);
-                ctx.stroke();
-                return c.toDataURL('image/png');
-            };
+            // Buat ikon aplikasi PNG 192x192 & 512x512 dari logo kustom untuk Favicon & Install App PWA
+            const makeIconFromLogo = (size) => new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = size; c.height = size;
+                    const ctx = c.getContext('2d');
+                    ctx.beginPath();
+                    ctx.roundRect(0, 0, size, size, size * 0.22);
+                    ctx.clip();
+                    ctx.drawImage(img, 0, 0, size, size);
+                    resolve(c.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(APP_LOGO_DATA_URI);
+                img.src = APP_LOGO_DATA_URI;
+            });
 
-            try {
-                const icon192 = makeIcon(192);
-                const icon512 = makeIcon(512);
-                const appleEl = document.getElementById('pwa-apple-icon');
-                if (appleEl) appleEl.href = icon192;
+            Promise.all([makeIconFromLogo(192), makeIconFromLogo(512)]).then(([icon192, icon512]) => {
+                try {
+                    const favEl = document.getElementById('pwa-favicon');
+                    if (favEl) favEl.href = icon192;
+                    const appleEl = document.getElementById('pwa-apple-icon');
+                    if (appleEl) appleEl.href = icon192;
 
                 const manifest = {
                     name: 'Koreksi Otomatis — OMR, AI Vision & Suara',
@@ -5975,9 +6711,10 @@ ATURAN KETAT:
                     ]
                 };
                 const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manLink = document.getElementById('pwa-manifest-link');
-                if (manLink) manLink.href = URL.createObjectURL(blob);
-            } catch (e) {}
+                    const manLink = document.getElementById('pwa-manifest-link');
+                    if (manLink) manLink.href = URL.createObjectURL(blob);
+                } catch (e) {}
+            });
 
             if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
                 const btn = document.getElementById('btn-install-pwa');
@@ -6424,6 +7161,36 @@ ATURAN KETAT:
                 safeStorage.setItem(KEY_THEME, theme);
             };
             applyTheme(safeStorage.getItem(KEY_THEME) || 'light');
+            const toggleFullscreen = async () => {
+                try {
+                    if (!document.fullscreenElement) {
+                        const el = document.documentElement;
+                        if (el.requestFullscreen) await el.requestFullscreen();
+                        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+                    } else {
+                        if (document.exitFullscreen) await document.exitFullscreen();
+                        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    }
+                } catch (e) {
+                    showToast('Browser tidak mengizinkan mode layar penuh otomatis.', 'info');
+                }
+            };
+            const syncFullscreenUI = () => {
+                const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+                const iconEl = document.getElementById('fs-toggle-icon');
+                const lblEl = document.getElementById('fs-toggle-label');
+                const camFsBtn = document.getElementById('cam-fullscreen-btn');
+                if (iconEl) iconEl.textContent = isFs ? '🗗' : '⛶';
+                if (lblEl) lblEl.textContent = isFs ? 'Keluar' : 'Layar Penuh';
+                if (camFsBtn) camFsBtn.innerHTML = isFs
+                    ? '<span>🗗</span><span class="hidden sm:inline">Normal</span>'
+                    : '<span>⛶</span><span class="hidden sm:inline">Full</span>';
+            };
+            document.addEventListener('fullscreenchange', syncFullscreenUI);
+            document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+            document.getElementById('btn-fullscreen-toggle').onclick = toggleFullscreen;
+            document.getElementById('cam-fullscreen-btn').onclick = toggleFullscreen;
+
             document.getElementById('btn-theme-toggle').onclick = () => {
                 const next = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
                 applyTheme(next);
@@ -6448,13 +7215,15 @@ ATURAN KETAT:
                 document.querySelectorAll('.tab-btn').forEach(b => {
                     const act = b.dataset.tab === tabName;
                     const badge = b.querySelector('span:first-child');
+                    const isRekap = b.dataset.tab === 'rekap';
+                    const colCls = isRekap ? 'col-span-2 sm:col-span-1 ' : '';
                     b.className = act
-                        ? 'tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-2'
-                        : 'tab-btn btn-press py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2';
+                        ? `${colCls}tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-1.5`
+                        : `${colCls}tab-btn btn-press py-1.5 px-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5`;
                     if (badge && badge.textContent.length === 1) {
                         badge.className = act
-                            ? 'w-5 h-5 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold inline-flex items-center justify-center'
-                            : 'w-5 h-5 rounded-lg bg-slate-300/70 text-slate-700 text-[11px] font-extrabold inline-flex items-center justify-center';
+                            ? 'w-4 h-4 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold inline-flex items-center justify-center'
+                            : 'w-4 h-4 rounded-md bg-slate-300/70 text-slate-700 text-[10px] font-extrabold inline-flex items-center justify-center';
                     }
                 });
                 document.querySelectorAll('.tab-panel').forEach(p => {
@@ -6627,6 +7396,13 @@ ATURAN KETAT:
                 const c = document.createElement('canvas');
                 renderLjkToCanvas(c, { scale: 5.5 });
                 openLightbox(c.toDataURL('image/png'), `Pratinjau LJK A4 (${appConfig.questionCount} Soal)`);
+            };
+            document.getElementById('btn-ljk-toggle-print').onclick = () => {
+                const body = document.getElementById('ljk-print-body');
+                const btn = document.getElementById('btn-ljk-toggle-print');
+                if (!body || !btn) return;
+                const hidden = body.classList.toggle('hidden');
+                btn.textContent = hidden ? 'Tampilkan ▼' : 'Sembunyikan ▲';
             };
             document.getElementById('btn-ljk-print').onclick = printLjkSheet;
             document.getElementById('btn-ljk-pdf').onclick = downloadLjkPdf;
@@ -7213,6 +7989,51 @@ ATURAN KETAT:
                     openBurstCamera(burstTrigger.dataset.openBurst);
                 }
             });
+            document.getElementById('cam-zoom-slider').oninput = (e) => applyCameraZoom(e.target.value);
+            document.querySelectorAll('.czoom-btn').forEach(btn => {
+                btn.onclick = () => applyCameraZoom(btn.dataset.czoom);
+            });
+            document.getElementById('cam-autocrop-btn').onclick = () => {
+                camAutoCropDoc = !camAutoCropDoc;
+                const btn = document.getElementById('cam-autocrop-btn');
+                if (btn) {
+                    btn.textContent = camAutoCropDoc ? '✂️ Crop Kertas: ON' : '✂️ Crop Kertas: OFF';
+                    btn.className = camAutoCropDoc
+                        ? 'btn-press px-2.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold shadow-xs'
+                        : 'btn-press px-2.5 py-2 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-extrabold shadow-xs';
+                }
+                if (!camAutoCropDoc) {
+                    const docBox = document.getElementById('cam-doc-box');
+                    if (docBox) docBox.classList.add('hidden');
+                }
+            };
+            document.getElementById('cam-live-mode-btn').onclick = () => {
+                camLiveAutoGrade = !camLiveAutoGrade;
+                const btn = document.getElementById('cam-live-mode-btn');
+                if (btn) {
+                    btn.textContent = camLiveAutoGrade ? '⚡ Langsung Koreksi' : '📸 Live Photo Saja';
+                    btn.className = camLiveAutoGrade
+                        ? 'btn-press px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-xs'
+                        : 'btn-press px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold shadow-xs';
+                }
+                showToast(
+                    camLiveAutoGrade
+                        ? 'Mode: Langsung Koreksi Otomatis setelah selesai merekam.'
+                        : 'Mode: Live Photo Saja (masuk antrean tanpa langsung koreksi).',
+                    'info'
+                );
+            };
+            document.getElementById('cam-auto-toggle-btn').onclick = () => {
+                camAutoEnabled = !camAutoEnabled;
+                const btn = document.getElementById('cam-auto-toggle-btn');
+                if (btn) {
+                    btn.textContent = camAutoEnabled ? '⚡ Auto: ON' : '⏸ Auto: JEDA';
+                    btn.className = camAutoEnabled
+                        ? 'btn-press px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold shadow-xs'
+                        : 'btn-press px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs';
+                }
+                if (!camAutoEnabled) setCamAutoPill('⏸ Auto-Scan dijeda (klik tombol jepret manual)', 'amber');
+            };
             document.getElementById('cam-shutter-btn').onclick = captureBurstFrame;
             document.getElementById('cam-close-btn').onclick = finishBurstCamera;
             document.getElementById('cam-switch-btn').onclick = () => {
@@ -7248,7 +8069,7 @@ ATURAN KETAT:
                     camCaptured.push({
                         name: file.name,
                         rawDataUrl,
-                        status: camMode === 'ljk' ? 'ready' : 'pending'
+                        status: (camMode === 'ljk' || camMode === 'auto-ljk') ? 'ready' : 'pending'
                     });
                     updateBurstCameraUI();
                     showToast(`Foto ke-${camCaptured.length} berhasil ditangkap!`, 'success');
@@ -7325,6 +8146,7 @@ ATURAN KETAT:
                 else showToast('Gagal menyalin otomatis.', 'error');
             };
             document.getElementById('remedial-print-btn').onclick = openRemedialPrintWindow;
+            document.getElementById('remedial-docx-btn').onclick = downloadRemedialDocx;
             document.getElementById('remedial-pdf-btn').onclick = downloadRemedialPdf;
 
             // Event Listeners Modal Remedial Massal
@@ -7340,6 +8162,7 @@ ATURAN KETAT:
                 const allChecked = cbs.every(cb => cb.checked);
                 cbs.forEach(cb => { cb.checked = !allChecked; });
             };
+            document.getElementById('mass-remedial-docx-btn').onclick = () => runMassRemedialExport('docx');
             document.getElementById('mass-remedial-download-btn').onclick = () => runMassRemedialExport('pdf');
             document.getElementById('mass-remedial-print-btn').onclick = () => runMassRemedialExport('print');
 
@@ -7789,6 +8612,175 @@ ATURAN KETAT:
             "HYS3e3d8tF+zTsJbvbu+Wi/ZpSgdhLd7d3y0X7NOwlu9u75aL9mlKB2Et3t3fLRfs07CW727vlov2aUoHYS3e3d8tF+zTsJbvbu+Wi/ZpSgdhLd7d3y0X7NO",
             "wlu9u75aL9mlKB2Et3t3fLRfs07CW727vlov2aUoHYS3e3d8tF+zTsJbvbu+Wi/ZpSgdhLd7d3y0X7NOwlu9u75aL9mlKB2Et3t3fLRfs07CW727vlov2aUo",
             "HYS3e3d8tF+zXXadJQrZcGpbDrinG84BYYSOIxzS2D39xpSgsRNKUoP/9k="
+        ].join("");
+
+        const APP_LOGO_DATA_URI = [
+            "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTF",
+            "RcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARC",
+            "AEAAQADASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAABgMEBQcBAggACf/EAEoQAAEDAwIDBAYFCwMDAgYDAAECAwQABREGIRIxQQcTUWEUInGBkaEVM",
+            "kJSkghDU1VicoKTscHRFiMzouHwJGMXNDVFVHODsvH/xAAbAQACAwEBAQAAAAAAAAAAAAADBAECBQYAB//EADURAAICAQMDAgMHAwMFAAAAAAECAAMRBCExB",
+            "RJBE1EiYaEycZGxwdHwFEKBBuHxFSNSYoL/2gAMAwEAAhEDEQA/ACUV7PnWTypncJ8e3QVy5S+FCeQ6qPQAeNSAScCSBHDrzLDKnnnEttp5qUcAUK3XWLbSV",
+            "JhkISPzrg3PsH+aENQ6tfmPlS1cKR/xsg7J/wAnzoPkzZElZU4snyrY0/TwB3WbmGWvHMKLhq1TjpUVrfX95ZzUK9qSe4fVUEjyqJxWMb1ohANhCR6q7T17l",
+            "5VafSU3P/Ov401rOKnEiOfpGbj/AJ1/GvfSE39Or403rYCoxIi30hN/Tq+NeFxm/p1fGkuGshIqZUiK/SE39Ov414XCb+nX8aT4fCs8J8KjIlCIp6fN/Tr+N",
+            "e+kJv6dXxrQJNY4K9kQZEU9Pm/p1fGvenzf06vjSfAa9w1ORKFYp9ITf06vjWPpCb+nX8a04d84rKGlLVhIqciUKmbfSE39Ov4176Rm5/51fGsriuITkpOKQ",
+            "KasCDxKFSOYv9Izf06vjXvpGb+nV8aQxWuKtgQZBjn6SnD8+r41si7z0HZ9XxpoRtXuHrU4EqZLsaintkZWVDzqZgasKHUqUpTSx9pBwaEOuK9VSgPMp3GXH",
+            "a9YocSlMoh5H30bKHtHWiliQxJYD0d1LjauSk1z0xLfjrCm1ke+i3T+qX4sgKQsBR+uhX1V+3/NZmp6crDur2MYrv8ADS3a9TO23KNc4SZMdXkpJ5oPgae1i",
+            "MpU4PMaBzuIm44htpS1rCUpBKlHYADmaqPVep1XKapaFEMIylhHl94+Zop7QLz6Ham7a0vDknJcx0bHT3nb3GqkedU86VHl0rW6dp9vUb/EPWvmYWtTiytRy",
+            "TWteFZrVhZ6vV6tkNqWdqgnEkAnYTWs42p0mG4U5wa0UwpHMVT1FPEsaWG5ERCdq3Sk1uEHHLalEorxaUxEwitwilQilEt1QvPdpiIRWe7HhTkN1sGs9M1Qv",
+            "K9ka91We79tO+68qz3R8Kr6kgpGZbrUtU+7qvdyKn1JQpGHdmn1r7pu4NLfbDjYWCpBOOIZ3GfOpGRDsidMxH486Uu6qdWmRGWyA0hsfVUlecknqP8AwrL0r",
+            "cvRRKgOxZ6QniUmK6FrT/DzoL6msrhjjORvt/PlJWls5AzLO1XpzTOodJfTOl47TLjaMqYaSE7Y3BH3h86oyQyG3iKL9M6rk2WcULJUw56jqD4ePtFReqrb6",
+            "JqF4skFh4d80U8uFVI9Lrt0jnTuxK8qT+X+IbXOl6ixRg+RIKG1GkXSPHmTBDjuOpS7JLZcDSSd18I3Vgb4HOk32mm5jzbD3ftJWpKHeEp7xIOysHcZG+KIL",
+            "mxDt1gi2tMdpc1eJEh8j1kkj1UA9Bg1AFPhW3VZ3/F4/m8y7E7fhiOK9yrcprHDvTIMARNK9Sq477bCH1sOpac+o4pBCV+w8j7qTwamDM8BWUrU2sKScYrGd",
+            "qxmvYlYX6a1K7b5qHslSfqutj7af8jpVuMSG5EdD7KwttaQpKh1BrnZpwtOhSTirT7P7z38V21uq3bHetZ+6frD3Hf31k9S0wK+qvIjOns37TArWdzM/Vc1a",
+            "VZQ2ruEexOx+eaHANqw46p1XGs5UolRPmTmsjlTta9ihR4muNtp7FerNexmrycTKRk1NWqGZD6EJTxKUQkDxJqHSNxU9ZpXo8lDiSApKgoHwI3pPWMwrPbzH",
+            "9AE9Qd/EuKH2YWZNsS3LmSDLKfWW3jgSfAAjce+qu1NYnbPd5EF7hKmlY4k8lDmCPaCKtSP2hWdcAPPtvokY9ZtCQQT5HPL21WWpbu5d7u/NcACnVZ4R0HID",
+            "4AVxHQX6l/UP/VZ7fn7/L5TrusJoxQPRxmNHrxAc0Y3ZkWppMpDnGZX2iPCoVDfjSoRxKzilkNHryrsUVage3yczi3Yud44tNluN7uTdvtMCRNlOfVZYQVqP",
+            "ntyHnyozd7GO0ViL36tPcWBkttyWluD+EKznyq5eyLT8aydm0eTHQkT7iS5KeH1iM4S3n7oHTxJoBT2xaqTrZxqRDiC3pkln0TuiHAkK4fr5zxbeGOlMJUXO",
+            "M4MRe8gntGwlTSIUiJMciS47sd9s8LjTqChSD4EHcVgMnwrqbX2gYmtbKlcYMM3mOAY8h08PeJ6tLV4eBPI+RNV1buwvUDq83a52u3o8EuGQv4JGPnSjhgcA",
+            "QyX1suWOJUIYz0rPc+VX8Ow7TaIZQrUF0ckEbOpZbSgH905JHvqqL7pifp/UcmzS0d46wr1VoSeFxJGUrHkRQ3DruRLo9dhwpgwWfKtS1UwuCtIy4ppoftq3",
+            "+ApMx4SPruuunwQOEfE0Wum5v7fxlHetfMiC0a1Shxp0ONLU2sbhSDgj3ippLduUeFTLzf7QXxY9xpKREDRBStLjat0rHX/AAatZU9Yy3EGro5wvMjZLi5Tn",
+            "fP4U/8AacAwV+Z8/OnUp0y9ORe8OXIrpa8+BQyPmDWimhRDp/Rl21FHkC2RVv8Adp41hGNvDn76Uu1NVKh7DgCESh7CVUZJgVOdMmc8+ea1E+6mhT5VK3CEq",
+            "LJU2obg4rS1We532+xrPZ4bkubJXwNMoG6j5noANyTsBvWlTaGUdvERtrKk5jOHbJ9zmJh26I9KkLzwtNJ4lHHM+zzqz+yjsknXbV6rnq+2uxLNbSFuMyBgS",
+            "nOYR5oHNXuHU1YEXs5m9l2mkT5LLMl9wAy5DJKuE/d5bIH9dzWzuujM0m7bbXwKUCpQbSQF77kee9bdWiL1B1OZhPrwLShGBDy+dqWh57Lmlr7a4sm3LR3Ko",
+            "60AoxyGB9nHTGMdMVxzq632+1a5ututDynYDMhSY61nKu7O6QT1IBxnyqfu8mW03LuTzbinGj9UpPqEnA4vDegZS1uLU44oqWokqUeZJ60KzT10bL5jKsW3m",
+            "Cdq8BnlXuleoc9MVO6YuZt2oIkkqwlLgSv91Wx/r8qg62bVhR36UN1DqVPmeBwcxqk5x7KUBpJB2HsrcHNUnQCKAmt0ikxypRIqCZaKJFOWVlJ2pBApw2nNA",
+            "c55hFyDkR63Kc4ccRrbJdO+9JNtE9KeR47rh/22lq/dGaUIAPwiMd7EbmP7Hpu96gn+h2O1yZ74HEpDKM8I8VHkB5k1ZNn7CdSyOFV5n221oPNJWZDg/hRt/",
+            "wBVP+xHUtvhzLlYG3kKdc4S7jmHAMhPswfkauNcpGMg0X+nP90zrdWwOFiVktEXTumolmjSXZQYSeJ90BJcJO5wOQ8qZP6W0vIv4vb9jhruAUF+kFJBKhyUR",
+            "nBPmRS7k0DrTdc8D7VG9PPMS725BksX0g5JpJUoDrUKudncGo2Zf4MQEyZrLfkVb/CirWTxB5hKuYB1oav+gHu0W+QEQbvHtzzSFIfcfCiFtjdOAnmoEq8Nj",
+            "Q/K19a23O6jh+U4eQQnGaMezld/u+q49wkW5yDb2OJWXAQpwkEAb9N8+6rvW1aluJAbfaC16/Jzu6YK3tLXpm8Ps7PRX2/R1k+KDkpPsJFVFdLJcrLcXLfdY",
+            "EiFKbOFsvoKFD3Hp58q7ejym7VqhtbisMyR3aieQPQ0/wBU6T07rO0mBqC2tS0Af7bv1XWj4oWN0/08RSI1jIR3biEBnz/WnFeaUVJUyd8+sn21d+t/ycNSW",
+            "lTk7Sbqr3BGT6OQEymx7OTn8OD5VSz8V2BMWzIacaeaVhbbiSlSSOhB3Bp5XruUgHMkEqciId0eZFT1j1XdtOoeFsluRy6ngXwdRUcpKHBxIHqncU3caIJxX",
+            "L6ipWJptGcTcrYgB0PMayw5Pm+qhS3HFYCUjJUSdgB1NdBaO0tbOyLRD+oL2pv6afazIUcEsJ5hhHnnHEep25CoDsi0jHjN/wCur4gIbayYCHORI2L58huE+",
+            "eT0FVR23dpknV+oVaftMhQhIOFFJ5jx9p+Q9tdJ0rRNaRttMDqGoAJGZpq7tp1NrrUDzEa5y2LYhZSW2llDRSPsjH1s9SfdQfJv8uNKDkZ9SFg8wajEBq3wk",
+            "stADAptGaclyh1ya7REFKdqzmXPrP3HiGrmtbvc9OPwZ3A4HUhsrI3PX+1DhGDSy0pSAhH1UjA8/OklVzes1IutyOBNfT6f0kx7zTNYrxO+DWM0CWIma9nBr",
+            "XNYJr0rEEH1RSgNIoOwpQGhTogYqKXRypBNOEChsZcRdCanY1rjMxkP3B5wFY4ksNAcWOhJPKhiXLRGdhoXsl59CFH9nO9FTzpXJWtXjt7K9WgbcytlhU4Ek",
+            "rYlUq4NQLJYTLlunhbbCFPuLPkn/tVkwOwTta1K0n0yHHscdQ53B9LWB/8ArRxK+Qq0fyZ7RaYvZu9qCO02bnPdWhx/mpDSFFIQD0GQSfEnyFXSd+dLW6kox",
+            "WsARV7CeZy7a/ycJHZkmbq46wVcpwQlSokaLwM+qc54lKKiQCRyGxqXGsLStjvVXFhvb1kKVuk+GK6CmRm5cZbDqQpCxggjmKrFzsM0eu5LlOMyFIUri7kun",
+            "hHkB4VajVLj/uwDStpPaBZkrLcZT0pzoltOM/GtGZWub4cWbTjraDyceGB8VYq9LRoDTFmSBAtEZoj7QbGfjRE1DZaGG20p9gq7a1B9hfxlME8ygIvZTry8E",
+            "KvN8REbPNtnKj/YUU2nsL0/GKV3J6VPX171eAfcKt0IGOVZCcUFtba2wOPunuwQbteidO2lATBtUVkjqlsA/Gp1uO2ynDaAB5VvIfYiMl6U+0w2PtuqCB8TQ",
+            "+72gaKalpjK1DFUtRxlviWlPtUBgUD4333MnAE9qSK5JgKDaiFp3SR0I5UhZu0m3Q4aYmoCph9ocJc6KoikMtvtZQUrSoZCknIIPXNC9x0bAuD3G81v5UVCj",
+            "L22cSjZByJIP9rmlk+pDVKmOdEstE/Og7VFotnakcXLSJivEcLV0DgRIb8CcD10j7qs+6iq3aQtsEgtx05HlRA1HQygJQkAeVezVWc1jf3nh3HmcPLgP2u7T",
+            "LPNQUyYjy2HEnopJIP9PnRJovRLmq9QcLwUi2xsOS3BtlPRAP3lcvIZPSiPt10lNhdr0K725olu+I9bHIPtgBZPtTwq+NPZWsbVoHsrVEh4NwPEonh+us7ca",
+            "j4AYwPLFGPTW1Vq3qNjz98OeorTWac/F4+6CXbz2lNWe2DSVjKEOlIbU21slAA2QB0AGM+WB1rneGwYzS5D6yt9w8S1q5kmnUyRKveoJF6uKlLWtRKePmBnO",
+            "T5nnTOW8VK4E12ul04oQTmr7TY3aJotapL/AAip6HEEaKDj11D4Cm1nt3Ee9cGw3NTLiTWX1bX+mPSU/EefkP8AePaDSd59Q8D84wWKTS2XHAgFIJ6qOB8ad",
+            "Kb41YHWnbdhmuwVzEMOFhCglTgSeFJOcAnoTg/Cue9ZVG5xNT0yx2Egl86TJqSlQO5il5TyOIK4S3vxcufsqMURmm63DDIitiFTvPE+daknNYJrUqq8FE0HY",
+            "Uqmm6OQxSqaEZviOUU5RTZHIU5b6UBzCrI3Usda7U2+j8yvJ9+2fjiia3Tk3DTUeWn6xRwL/eG1Mlx0SYjkdz6riSk++onSEhxibNsj+yslaAfvDY1Onsz8M",
+            "HemCG950r+SxrgRrlddGyncFt30uOCeaHNlD3LH/XXWgPEAR1r5uaXvKtG9rVm1H3hbYS8GJOP0S/VUT7DhX8NfRe0TET7MzJQQeJIzjxpbVphu4eYmwjyvY",
+            "FMb1c0WXT066uNqdTEYW+W081cKScfKudbl206yuYUY8xi2sq3CYrYyB++rJ99Dp07W7rKFsTpV1bTDRdfcQ02Oa3FBIHvNC107SNFWkqS/fGH3B+biAvH/A",
+            "KdvnXL8vUM69zeB+5TLrJJ/40qXIV8BnFTVr0Br688Jh6YfjNnk7cFiOPw7q+VNjRIu7tKd58S0Lr28QW+JFlsTzx6OS3AgfhTk/Ogy59sWspwVwTmbe0ekV",
+            "sJI/iOTUxa+wS7v8K77qVqMOrNvY4j+Nf8AijS19iWgrepLkq2u3V0fbuDxdH4dk/Krd+mr4Gf585XDGUI7fJN/m8C5cu7SSfqN8clfwGcUQW3s319dloVFs",
+            "CoLR/PXBwNYHjwDKj8BXSkC0222MBi3QI0RsbBDDYQPkKkEIqj68j7AnhXmRVgtrlp0xAtbzxfXFYQyXT9ogc6kikeFO0R1LQpQGyRk0mpvB5Vnerk5hezET",
+            "bZK1BKRuTgCti3wnB5+FOIzxYeCwB55FRmpL7Hs1nkXicoBpsbJTsVqPJI8zUJ3u4VRzPMVVSTBbtKtpumklNRmA7LjK9IbSB6xABCkp8yCfbjFccazvPpi1",
+            "shRCRkEGrol9rr9ous2bd1941POVpTv3GBhPCPADYj386ojX8mNcrw5dLe42oSDxqKDlK8/a9tdt0xH0Q9O4beD+c5/UhdSfUr59oATHwklKeVa26GuXJSeH",
+            "OTsKybdKcfClNngJ5jcUZ2S0eixBIdRwqUPVBHIeNM9S6jXpKTaxz7D3MvotE99grX/AD8hPNw0RowaA3HM+dNX0YzUs8nBOaYPAV8//qGuc2OckzrTQtahF",
+            "GwjFgD0kZ5ZrpbsrvnZ3buz6fDuCz3paEmeJ7SVtuBJwA2BnOCoYHMk/CndOmDZbJJl3ZhLYlEILhALqmgMltsH6vEeavAAcs5GNQ6jeu17lT0sNRkvr4gy0",
+            "MJQMYAHuA3rO6hoz1UHTnKqCNwfbEvVaumHfyT4jrtFutuu+sZsy1RGYkErKY7DTYbCWxyyB1PM+2gdZpw+6txWVHNNVHeum0lQprWscATG1D+o5b3mhNalW",
+            "1eUaTJ2pvMUnknAFKppsg+rSyDvzoJm8I6bNPGjTWI0qRIQygFSlEAAdSTgCrB1h2Wam0Jb4Ey9txg1MyElh3j4FgZKFbDBx4ZHPes7U62mqxaXYBmzge+Oc",
+            "RmtGIyBBZkZxUNeGFWrUUW8sp9UkFePLY/Kp2OMAUpPhifa1sFOVD1k+0UNbuywGEevvTEbX1hqVb1qSApDiOIY6giuuPyadeOao7LYsSY9xTIX/pHsncqRg",
+            "Z96eE++uQbSHHbMqE9kuRlcG/VJ5VYv5O+pf9K9sr1lec4Y11RxtgnbvUD+6CfwitO5RYmRMtxO6ltIebU26kKQoYKTyIoCR2LdmrdwVL/0004SoqDLrq1tJ",
+            "P7LZPCB5Yo8bdS60laTkEZzWetZiuy8HECYxt9ntVojhi2W6LDbHJEdpKB8hT3AzjrQ3P1chy7rsOmYibvdUf8AKAvhYi+bq/7DfpzptI0/quQyFzNRF99Ry",
+            "WI5VFjNjw9T/cX71Clm1PcT2At/P5xNBenFQDewTPAPJHvjwPvxnxmFxBFewccj8KFk2K7JjgXPWEthkDHdwW0Rkgfvq4lH25qMmW7STfrr1bqJTw+0xclrP",
+            "9MVPfaeE+v/ADK/0+mU4a78FJ/PH6w9TgmnkdouOcIKR7Tiqxbu110xqGyMrvbt8sd5d7hh2UgCRHc6ZI+sMnG/n730vUuqlaikW+PaZ6W0Lw2plsBC09FcZ",
+            "P8A/lQjm0MAMEcgyNRozpyjBgysMgjzvjzgggiW0zGS2ypKt+IbkVC3eTDtrJcfeScfZQQVfCmNlev30PJblluM4tALRUvvFJVyOceXnURI0ozKWVXG4zJOe",
+            "aUr7tJ/Dv8AOlqls9TB4lO1QCWaQd57SI1vUQ0w2jfAL7m59iRVWa615LvKEma6lMaPkobQOFPEeZ8z0o517K07pe0/Rdot0Vm4SU5ceCAVtt+PEd8q5ezNc",
+            "u661EFFcdlfqjng13XRNArAWlfu/ec51HUb+mpgtrC/qmSnFBe3QUCQ7hcGZ6vRV8TZOVNLGUn/AAfMVvOlOSZJQkkkmr+/Jy7Four7ovUepopXYoiigNK29",
+            "Lex9X91OcnzwPGtvX6iuqsluBE9LUxbbkwY0zwSLQJDsdtp8HdKTxADx3p/IbyTik5lklaO7Rrppmao5iyFscR+2nOUK96Sk++pBTQUcbE8sV8s64WXVeoT8",
+            "LDI+Xy/nvO+6WFNHYo3HP7yCW0hS8Oud2nqcEn4U2dkQoiuKLHW870W/jA9iRRA/aJCopkBpfd8XBx42zjOPbihqbHUyogildPatm2Ya+tl3xIufMlzH++lP",
+            "KcVjAzyA8AOlMUJjrltJlOqaYU4kOOJRxlCc7kDqQMnHWnT/Wo93rW5TxgbTHtG+TEZyY7c95EN5b0dK1Bp1aOBS052JT0JGDjpTFZpdw701Wd60K9gIg8TU",
+            "d60Udq8pW9aqVRwYAzRKtqWQabIO1LoNCYzaBj6M6WnkuJO4PSjm8651TrKLDi326PTG4ieFlKwkcOQAScAZVgDc70AtHKxRdp6Mh55tJITxEDJ6VkdQSoYu",
+            "dQWXg43HviPafLHtEdR7WsoBxTgRVtHcGus7TpbTNksTdsYtMN5AQEuOPMpWp443UokdflVEdo1mhWbWUmHbkcEchLqG857viGeH2A8vLFcN07/AFQnUNQ1I",
+            "Uj2+Y/SbT6I1r3Sr5jSLfeWpCdmZA7pY8M8vnUNcn5tou8O+W8lMmA+mQ3jqUnOPeMj30R32OXrKvxScg+B6fOoZ9xE+ztvgZ40YUPBQ2NfROm3GyrB8Tntb",
+            "WFfbzO/+zu/x9SaCt91jOBbTzKXEH9kjI/xWuuLpLDlq0vbJBjS7y8WlSRzZaSBxkeZzj41QP5KGtlrtE3R0pz17e9/tJJ/NLJUn4K4h8K6H1RpCLqmJHK5b",
+            "0GbEX3sWYx9ZpW3TqDgdQdgQaU11T9rKnP6efpK9Nspq1Svf9nfxnBwcEjyAcEj2guxqzTOkbau2aeiNIYZWpDjzzoSXFpOFKV1JyDz92KYf/EjUF2UWrREm",
+            "Sc7D0CMSPxnb508RpbWFuurk1dk0ne5Czky1tJbdWfFWQnfzqZS72mPBLaLHYICPvqdLmP4UqqiaupFCio/h/BDXdOstc2NqEbO+e799/pB1Gmtd35Xeymo8",
+            "EK+1NkF5Y/hTt86RumkLNpmL6XqzVk19WMphwwGVOeQSn1veSB50XOQ78GFpvusmoaFdITaWDjruTmo+E5oPT7/AKW0l66Txv6U/l1efEFWAD5gZ86udRqbN",
+            "qlx9/7DP5iBTT6Kk5vs78eFzv8A/RAx/gGY0pZJl4u1v1DeYBt0C3I4bTaySVNg/nHCftHn7ceG9h4STkCqzuXaqy26WojLCHDyClF1Z/hTTAXrX1+2hWu49",
+            "0r7TmIrfzwflRKNEaxknc8k+YvrNcdS4OMKBgAcAe36k+TvLWfuMSEjMqU0yP21gH4VCz9dWSFHcdStcgpGcIGAT4ZNCcPQeop3r3S7RYeeaY6C8v8AErA+V",
+            "a37RVns9tUlyVNkuvNLCnnnclA23SkYSDny6U1TRUzhWMRssYKSJSHaJqx1+dKmPO5kPqKlY6eAHkBtXPt8ujkiSr1iSTRbr6RcIV5ejyV98jiIbfT9VY/sf",
+            "KhnT9gkXu6oTw7KV1OB8a75ClVQCznQhZstCfsi7MJ/aFrNmA1lpkf7smSRkMNA7q9vQDqT7a78s1ktumrDEstnjiPCiNhppsdAOpPUk5JPUk1RugVL0dpcW",
+            "fS0dUuS6oOSZEOOXVOLxsOLGAlPIe89avOzOT5FkjOXNrupSmwXUbbH3VxvVdU1z8/CP5mbmlp7B85zv+Uzp5cbUVp1nFawiUj0KUpI/OIGWyfajiH8FV7an",
+            "USWWX1nnji/vXWXaNpROq+zK62JTY9IcZ76KSNw8j1kH34x7FVxraZDjXHGUChQOQk7EEdP/PCsHqNY1Ok25T8vP8+U2+mWmq3fg/wS+lXTs/R2KrjLt0syD",
+            "LA7sPp70vcGQvj4ccPDkYx5Y61z7floVIVwD1c7VJSZzwaKStWM5xnbND010uKJJrmul6I0MWznM2tVaCuBIh/rUc6d6fyDUa6a6qkzBuEaOmmq1edOHT1pm",
+            "4qtGszOeJLO9aFW1eWd6TJ2pgGLGYQfVFLtqpohXqil21VRpsCP2juDRFaJ3crG9DLauVPmHCkgg0hqaxYuDG6XKnM6CsnbDeYdlbhvMxJam0BDbz3FxgAbZ",
+            "wfWoPvN+fu9xemy3u9fdVxLUR/QdB0xQHHmOAAcRqRZeUsjJrlauh6fS2NbWoBM1zrXsUKTJR9Bl29+MNu8QUg+B6fOgHTz7in5lseyFJUXEpPQ8lCrDadS4",
+            "UYQE4ABx186AdVt/QWvGbk2MMyMOHHLwWPjv763ekXYsNZ8zP6jX8AceIUdm2oP9Fdt1puil93FmL9CkEnbCyOEn2LCfia+hECaiZbmn2zkKTmvmbfo/pERR",
+            "bURtxJUnp1BFdw9gWshq/snt0p5wKlJb7t8Z5OJ9VfzGffWtqkyO6YzSx9QTZts01KuEGKqU+0kKDSElRIzuQBzwMnHlVbDU2ur5lEC13RxtW3F3forfxVg1",
+            "bQXw7Gha+a7tVpnPwkt98+wQHCpYQlJIBx8CKWrPgLmCMFWdA6tuau8uNyhW8HmGwqQ58Tgf1qZidllijgOXSZOuRG59Ie4G/wpwPjQ/I7S71PdLVljrfVy4",
+            "YEdTx/Fy+daN2/tEv6gZMP0Vs/buEnJH8CM/wBaPizycSuR4h2zJ0Vptru4wt8YjmmM2Cr5D+9Sbmo7FHsBvci4NMwMZ75e2emMcyc7Y50DRuyxyQAq8ahkr",
+            "8WoSAyn4nKvnUdcLfbI/aD9HSUqNj0rbhPTFUeIOOqweNWeZHENz4eZpLVWBFAQ5YnA9podO0q6h2NpwiAscc4HgfMkgfLOYfRbrqC7oTJtVmZhwVbokXRxS",
+            "VuDxSygZAP7RFV52takkwnDAUpJe7pKDwAgbjJwD03rF07ZnYyi3FYiMlX1S84XVq9iRz+dCZeXrTUrt3v0a4MtcCG0JdQWgrA3KEkZ3JJJIHQAbZp7Q1NQ4",
+            "e3JiWqtS4YrUKP8/Un/AI+UF9O6Kf1TPUwYiZSnN1pcA4EjxUTsB/4KuXRvZPozRiFvIgsTJrg9dbo40N+TaVZwPM7+zlQLp25IT2r3P6DR3dthwURHSgnhW",
+            "9x8XPqRvvVisXN1ZGVGiv1CzUhuw4XJH34kajQjSsqtuSAfuyM4hs1KaQ2G20JQgckpGAPdUzb4ciUErDaktn7ahgY8qBI0pRIyaJrVdXYxSpLhwOaSdjWPq",
+            "lcD4YajBhPcbetxSXGE8XCkJIHPbka4y7ZNLo0h2rSXGmi1GnH0xoEYA4j6yfcri+IrsO63bHC0y4UpKAokczkZqg/yiLC5e+zZN9jpKpFod7xZ5ksLwlfwP",
+            "Cr3Gh6AMThuDDd/YMmUBdocmJGjSHkJDcpHeNKCgcp/tQ5IOSaeMye+tyONRUUDhAJ5UwkL54pIUNRYa28H/j6TUNosQOPM1Wi1/Qjq3HXRNCwEIA9Xh6++o",
+            "mJbJ11mCLb4633SdkoGTW0knJ3qwOxfUFmsmrHTd1IQHE8KHFDZJol1tmloe2sFjziKsFtdVbYSt75p68WNwJucJ2OVbjjGM0PuGuie3nVmnLpYo8G3vtSZK",
+            "VFRcR9keFc4rVT3Rdbbq9OLbU7T7RDW0rVYVU5ia1VoTtWFGtFHatoTNM1QdhS6Fb4pog7Clkq3FVM1QY/bVTxpVRzaqeMqpWyGQyVYVuKlo6uVQjC9xiiq0",
+            "sIfKo8pj1o+yl8XPwT7t6zb47W0cRl7VGa3touOklyEpy7EPejx4Tsr+x91SstpEWaA0MNrGQPDxpw0UPMqadAU2tJSoeIIwazRYabFsHiOdotrKHzK8tEkT",
+            "dPJQs5cZ/21ezpVw/kv6tXZO0S4aUkO8LEoelxwTtxDCXAPdwn3GqRt7C7NrGVaHyQlSi2CepG6T7xipeLdHtKa1tepo+eKDIS4sD7TfJafekmuwJDrkcGc2",
+            "QRseRPpknhU2FcwRmoG6aX0u/clX252qC4+hICpD6AcAcs5pTS15j3nS8SbHdS6hbaVBSTzBGQfhSt/tSb/AGB62mU7FKyFJeawShQOQcHY+ys1cqecQRkY7",
+            "rLTNvb7mOouBOwRHbwn+wodufagw1lEVuMyo8u8XxrP8Ip1H7KbMcKutxuNxV1St3ukH+FGP60S2vTNisqAm22qJG/abbHF8edFzUON5XeV7C1Lr67XaOq3w",
+            "7gGe8SVOutBhkJzuSFYKhjyoq1Lpy6v6ib1VplUY3AM+jSoUr/iltfdPTONt+e24I3LggHkKbyZkOEnilSmWcffWAfhS+pRdQApGMe3Mb0ers0j96b5GCDuC",
+            "DyCPaDenrcy1AcU3oOLYpaDgoAQEr80rSNxQzqTTOuNRyzHclW2yW87LdiFT8lY8ASAE+2i2ZruyRQQ2p2SR9xOB8TQtO7T+/dMe3ssB07BCQX3PwpqBpbXG",
+            "GYn6Z/DeEXqCVOXqqUHxsTj7gxI/HM3tOjLfYbYi3W5koaTuVHdS1dVKPU04dEC3jMqYy1jopYz8KH3o+vb/lTcKY22r7UlwRkfhG/yraL2ZXp5XFdL00wDz",
+            "RDa4j+Nf+KdRFRQoIAEzrbHtcu+5PJMkHtYWaIk9yHpBHVI4U/E1Gr7RpUhzuLUwla+QQwhUhfy2FEEPs203GKVyYbk9wfamuFz/p+r8qJ4sCNDZDUWO0y2O",
+            "SG0BIHuFDYp98he4eZE6UuF+n2112+xnmFcYDXfABZTjqByHh1qbmRItytkq2TW+ONKZWw6k9UKBSf60qE7cq3SB1oW2ciXLE8zg6dapunNW3TTs/PfQn1sk",
+            "n7XCdle8YPvpk+rBNXR+Unp36M1ha9XxmsM3Bv0aQQNu+bGxP7yCPwVSEhwcRwfZVdfV39t487GP6K34Sh++MZK+dRjriknKVFJ8RTx9XOo55VDqEi0xrIdW",
+            "s5cWpXtNNFq50q6d6arVWhWMRBzvNFK3rRR2NYKq1J2NHi5miD6opVCvGkEfVFKJNRNPMeNqp20vrUc2renbSxS7iEUyetPCq4IUvdDYLivYBn+uKKbdJEa0",
+            "okyD677gWo+ajgfKhW0oK4krhPrLCGE+1St/lUte3wlEeIjYfW26AbD+9Z9q5OI3W2ISXBBchBwc2zxe7kaQiucqViyEyLYy6o+qtPAv3+qfnUa26WnlNHmk",
+            "4NZdqR6p8Qe7QYZYmRL2wME4bWR95O6T7xke6mk1xFytKX0DKXUZ99E96ifS2nZMMbrKeNv98bj/HvoK004XYL8JzPE0eNIPgedb3Sbu+jsPK/l4mXr6+23u",
+            "HBnWX5KOs13TQp05KdKpNrWYx4juUc2z+E4/hrpTBAr599ieqDo3t1iocc4Il1T6KvOwDg9Zs/HiT/FXfzEpEqG282cpWkHNE1C4bMQaRl51Pa7GtDcxS1PL",
+            "TxJbQMnGcZPhQlcO1KMhXdRUR21nkFr7xf4RRNfdGWHUz7D13gl9bOQghxSNjzB4SMjyNNWGdHaWb4IbMCIRzTHQCr3kb/Oqr2Y4yYM5geq7a8vxxBttxU0r",
+            "ktYEVv54PypeLoLVM1XHc7rDgpPNLCC+v8AErA+VTs/tItMRBLTCiB9t9YbTQ872iXe7LLVlYekE7YgRyv/AKzt86MO8/ZXErt7yfj9mWnGEB26OSriobkzH",
+            "8I/CMJp+JmlLAz3UJMRoJ/NxGx/agxNh7QL0vjkMswkH7U6QXFfgT/mpeJ2ZKXg3nUMyR4tRUhhHxGVfOqt/wC7z2fYRd/tItjEttoxFBC1BOXHAlRycbDqf",
+            "Kj6NH9IWlKE5UrkDtQ5bNF6ZtDqXoVojh9O4fcHeOfiVk0RIVwDFLXYI+CEr53i8+2mI6W1AY6HxqKUkJp7KmKcWpxw5UeZqBuF0bYbUoqBI5CghuxcueJ61",
+            "lA7jxF5U+JCjqelPoabTzUo4qIGpJEsZtFsU63/APkSl9y2fYOZoYflIlPm6XNQcAP+wwfqpHiRUfL1BJdUQhXCOQrntT1l2OK9h9T+05+/qTsfg2H1/wBpI",
+            "a3scnXOll2C9yra1HLqHkqjpX3ja08ilRyORIO3I1UF17AHksZtF8S8tIwEuYOf/wCp/rR8u6yTuXDSCrxJSdl5pP8A6pfjt7ziJjqNlbdyuQf57zmvVWj9Q",
+            "6WdULtBUloHHfoyUe/qn3gUHPOg5ANdgS5cW9QlQro0HEKSU5UM4B9vMeR2rnbtL7PV6WkG6WxJVbXD6yE7hkk7Efsk7eR28K2em9UFrCu3Y+D7/wC81tF1o",
+            "Xt6V3J4Pg/sfzlduq3pstVbrVvTdaq6dJpOZgmtSdqwVb1qo7GiQJmEH1RW4O9IpPq1uDUTQi6VYxThtVMwaWbcxQ23lgYZ2BGILKiPruKd+A4R8zSFylh68",
+            "u4OQjCB7ufzzUjCSiJa2yv80yCfcMn50PR4U59zvSju0rOeNz1Rv4dTSTKCSYdTCuxvqfgPROLluPYf+9KuNvOzEuJbJLqQVeAUNjn3im1sjNwP95x4lShw8",
+            "SvVBz4DrUnJlmPDW62gLKQDg7bE4zSFqxyto8ZgvNM96XW/VGSPD31Wt1KbLrkutjDDyuMeHCrmPcc0WfSL8hWXXcjokbAe6oXVsIS7MiWgevHO/wC6f8HFW",
+            "6fZ6N4B4O37SNWvqVZHjeR17bkICJkRZRIYWl5pY+ypJBSfiBXf/Y1qxrWPZhbbqhQy6ylak/dVyUn3KBHurgiE8mdp9tat1pHdr9oq8/yUNYqgX256Lku4S",
+            "lfpcdJP2FnCwPYrB/irf1CZXaY3M7DltCTbn4gdW13ram+NGyk5GMjzqv4/ZlJWvFz1PKcbG3BFZSySPNRyc+zFWHtw5rBpBHK8SpGYL2/s80jbnQ8i0NyXx",
+            "+elkvrz7VZolbZaZQENNpQkckpGAK3r1eZ2bkyMe09Xq9Sbj7LKSp11CR4k1WTiKVhRwKHrlrfTdrQoybkzlPMJOTVTav8AyndDWALZRcY7jw5IC+JX4U5NW",
+            "9Nj4kS47pLDTKvWxVaX29/XHFkuqKB5JHP4nb3Vzfqz8qu5XYOM2W3Sik5CVqHdJ+eT8qtOTcOL0FpTnEpMRoqOeZIyfma57r1rV1LX/wCX6TF61eUrVPf9I",
+            "QO3Bcg+sdhsBSSndudS+i9FXLV7T8hiSxDhx1BC5D4KsrIzwpSOZxufDIprq7S110hcG2LgW3mHhliUznu3fEb8lDqDXMslnZ6hG0wbFtFfrFfh95FOP0/0z",
+            "YLhqrUCLbBAQgeu/IUMpZR1UfPwHU++mVhtVw1Lf2bRbG+N5zcqP1W0jmtR6Af9q6Es9ltWldOptlvIKB68iUrZT68bqV5eA6Ci6XTG49x4EnQ6RtU3c32B9",
+            "flETpPQkbTxtj1mjiOlGFTV7P5x9fj5g53xy8q5lvzsO42ida3FIlxsrSleNnEZKTj2jB9oFTna52myb7cnNK6bkFEBpRTLlIOOM9UJP9T7vGq59LLLCW87J",
+            "GKPqrV7gEHHtLdU1NbOqVADt8j+eJQF4hPWjUEy1vniVHcKAr7yeaVe8EGo8qou7TghOr2JKMAvxUlXmUqKf6YoL4tq77Q3G6hLDyROp01ptpWw8kRQqrUn1",
+            "TWAa1KvVNOQk8g5SKU6UgwrLYpbNDBj0VaQt1aUNoUtROyUjJNS8OwzXXkqfT3SAQog7nH9qhWnnGXQ40tSFjkpJwanrHNmSrqO/kOKbaQpZRnA8Bt151RpI",
+            "MIZE1qEwXn1lKM42GTnwxUWrUHEo+is4Ufzrx4lfDkKQ1M//wDLRwehcI+Q/vUIhWOtBKZGYQPJhUh19wOuvLWscio5x7KMG3kybe0+o+otGFjyOx+B391AD",
+            "bxFFFgkh6GuKs54STj9k8/n/WlbU2jCPNEuKZeU0r6yVFJ91SsdtEq3uMvHCH0KSryRy+Z/pUNcjwTe8G5V6qj+0nY/LB99TUc8doSUEZUyAPbg0o643EZR/",
+            "ECLEXIl4k2147KJx+8P81P2HUCtEdpdp1QFFLLDvdycdWV+qv4bK/hqBvoch3Fi5ttqTuMkjHrD/tTyeyi623vG8KS4nIrpanFtYb3mQ69jFZ9INMangX+zN",
+            "PR5Da1cI4glWenOpxTrSE5UtIHiTXzL0r2ra50A0mAw2ubFaHC0e9KHG09E5wQQOmRt41L3T8oTtRvCC3DSiIk7cTrinD8BgUqdPvtKT6DXHVlgtaCZdxYSR",
+            "0Csmq21T+UboLTSFh+5x+MckqcAJ93P5VwpNumuNREm86lnLSrm00vuk/BOKas6bt8b/dkqRxcypw7miLph5EjM6Q1F+WS26pbOnbXKleCkN8CfxKx/Sqvvf",
+            "b12palUpMcx7a0rqSp5fzwPlQC5cLDC9VCw6odG05pm5qhXFwQYWD04tz8BRQir5kcyWmtamv6iq+aguEsK5oLpSj8KcD5UzFktVtTxOKZR45xmm6EatuY2b",
+            "dZbPU4bHz3p0zo1S/8AcuNxyeqWxxH4n/FLW6qlPMMunsbgSMm3a0soKWAXVD7o2rpGyXlNygxJnGCFsNkHPTh2qhnNO2iMj1I5cV951Wflyo10Tdg1GTCJC",
+            "e49QJ/Z6f4rleukaitXT+39Zif6h0L+iLB/b+s6P0J2quaPu4tdyRxWeU5xF0fmVkAZPkcD2V0K+xaNTadVEmoRMt0pIVlJ3Sei0nooVxcX2pEbgVhQIot7O",
+            "+1eZoWcLTenHH7Ev6izlRY8vZ/T2csXS6kY9N+Jh9O6iMehbxOmtO6Ys+kLMuFalOOuOnikS3gA47jkNuSQOg8zVJdsHavIdlu6P0tIIV9WZLbP1B91J8f6f",
+            "Cm/aH29w59lNm0NIW6/IHC7L4fVaT1x51TscJYZJUorcUSpS1HJUTzJPjRNReEXsrhdfrkpQU0bR4wG4scNo2xTSTI2O9JPSOe9RsqWhtBW6sJQkFSlE8gOZ",
+            "pCsEmYNaljmV72iSg7qaMyDktRhny4lE0KhW1K3e5m76hlXHBCXF+oD0QNk/IU3SqvpWhqNVCIeQJ3mmQ1Uqh8CK5rVSsCsZ860cOEE5puFzH11hm06ln2tW",
+            "3o762x7M7fLFNwfOjHtbtKoeqmL02n/AGpiO7cPg4gf3Tj4GgppXEKWos70Bj5iufOibS7QDMiQoj1lBsZ8t/7ihkc6KIMuHbrPBS+8lPHl1QG5645e6iMJA",
+            "Mjr5I72+OjOQ2Age4f5NMAvak3nlPSXHlfWWoqPvNYBqMSQY6QupW0T0xLihbisNqHAs+APWoRKqUSrehuuZdWxC25yIb0BbjTyVLK0qSAd88jt7Kawbo/FT",
+            "wHDjfPhUeXsqCS5ilUvHxpVqvEMtkl73MN3tK4qWUpUPXQScniH/mKDbVqSTZ3lRZLSnGArBQdlINECXfOm8u3wpxCpDOVj7aThX/ejae40/D4lbU9TccxZW",
+            "prC81xKKwr7pRvUY/qWOkkQoJPgV7UuzYbY2rKkur8lKwPlUtHZhRgPR4rTZ8Qnf40w/UAPsiDXTE8mDqZOprjtHZW2g9Up4R8TTljSk6SoLuM9KQeYBKz/A",
+            "GFEYfHM71nvxSNmtubjaMJpqxzvG0XS9jjgFxtchX/uqwPgKlGkRIw4Y0Zlkf8AtoApmZNamQaTb1LPtHMYUov2RHync9aQcdxzNSujLIdW67tenRLRF9OkJ",
+            "Y75YyEA9cdTtsOpxRL2xdnDHZrfoMKPdjPZmRy+guthtxHCrhIUAcY8D7fCkW1lFeqXRsfjYZA+Q+kIQxQ2DgStpL2QajW7g/AnJksHdPMHkoeFKOucXWo+R",
+            "vWr6AYYI2mdcVsUq24MtSw6ljzoiVId8jnmk+BohcQt1riWjiQftDcGuf2Jkq3yvSIjym19cciPAjrRdaO0yVCARJacb8VMEKSfalVc/quiup7qtx9Zxms6E",
+            "VYtVuPrLKT3TP1EYNeLq1fVBNDKe1i2Fv8A3FNKV+3EVn5VE3PtTjutFLCXl5+y00Gh8TvSS9L1DHHYfwiA6XaT9k/hC2VOQx6qlAr8BVcau1T6aldqguBSC",
+            "cPupOyv2B5eJ91QN01Nc7qFNZEZhXNDZOVe1XM/KoxtGBXRdN6N6TCy3n2mxoulCkh7OfaLo2FKpNJp3rcV0g2mqTN81mOw7OuUeAyMuSHUtJ9qiBSS1YFFv",
+            "ZbaV3LXQuC0EsW9PeZ6d4rISP6n3UG6zsQmWRe4y3dYafZ1Bp6RbXSEKUOJpwj6jg3Sf7HyJrnd1p+DNdhymlNPsrKHEK5giuq57OxwKqXtE0cu6pN2tjf/A",
+            "K9tOFtj8+kdP3h08eXhWVpb+w9p4jxGZWSV5GxrPOmDTykqKVggg4IIwQadocBrVDZgzFs1kKxSeRWQqpkRYKFbhWKbcXhWwXjaoInsx0lytw5500C624/Oq",
+            "Fcy4aPUuGtw750xDlbh2hFJcPH4dNbB6mAd862DvnQzXLiwyQD/AJ17v9udMA7tnNe73zqvpyfVj4v1oXzTMumtS751YVypskg1NdjvJdacKVpOQpJwQRyIN",
+            "KXa+3K8zDLuk+TMfKQkuyXVOLIHIZUScVEFzzrQrqRp1Ld2N5U3HGMxdTppu4cisFe1aFeaYCQJeIOJzTZaN6dqVmkVb1YJBlo1KKwEb0vw1kJq4WULRNLYp",
+            "VIr1bDargQZMyBWVLwK0UsAc6bOvbc6gtiQATFVFx51DLKFOOLUEoQkZKidgB510PoTTSdPaaZhKCTJWe9kLH2nD09gGAPZ50CdnOi3Yzrd/urJTJUMxmVjd",
+            "oH7ZH3iOQ6DzO1zW5jCRtWRq9R3ntHEcqr7RmSktjiBwKHJ0TOdqM3mwU1ES4oIO1JQ0prV+g493cXOgFEafzUSMIe/e8D+18aqibFnWqYYs+O4w6OihzHiD",
+            "yI8xXT0yFudqHLrY4dxjGPOityG/urTnHmD0PspmnUsmx4kEZlApkZ60qHwetHdz7MWCtTlqnLY8Gnxxp9yhv8A1oalaH1LGUQmGiQB9pl0H5HBp5NUh8wZW",
+            "RYdFe70UsrTuokHBs0z3IzWP9P6g/U83+WaL6y+8jtiffDxrIfrb6A1Dn/6PM/lmvfQGof1PM/lmp9VfeewZ7vxivB8V76A1B+p5n8s1n6A1D+p5n8s1X1U9",
+            "57BmRIHjWRIHjWPoHUH6nmfyzWDYdQ/qeZ/LNR6ie8neb+kJ8ax6SnxrX6B1B+p5n8s176B1B+p5v8ALNe9RPee3mfSB41j0gV76A1D+p5v8s176A1D+ppn8",
+            "s1IsT3ld5qZA8awXx41t9Aah/U0z+WawbBqH9Tzf5ZqfVX3kYM0Lw8a1Lw8aV/0/qH9TTf5ZrH+n9Qn/wCzzf5ZqRavvKkGIl0eNY40kc6X/wBP6h/U03+Wa",
+            "9/p/UP6mm/yzU+svvK9piHGnxrHGnxpx/p7UP6mm/yzWRpzUajhNlmH/wDjqfWX3lewxqXUik1P1NRtEanlKGYAjg9XnEp+W5omtnZcgqS5drgpzxajjhHvU",
+            "d/gKE+qRfMsKjK/isS7jMTEgx3JD6uSGxk+3yHmatTR/Z41AebuN44JMxJ4kNDdtk+P7SvPkPnRXZ9PQLVHDFvhtsIPPhG6vaeZ99E0OFy9WkLtWz7LsIwlY",
+            "G8zCibg43ojhsYA2pvEi4xtUuy1wjlSkJP/2Q=="
         ].join("");
 
         window.addEventListener('DOMContentLoaded', initApp);
