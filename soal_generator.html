@@ -3572,6 +3572,10 @@ Kembalikan HANYA JSON valid:
       });
 
       const toggleFullscreen = async () => {
+        if (window.self !== window.top) {
+          window.parent.postMessage({ type: 'portal-toggle-fullscreen' }, '*');
+          return;
+        }
         try {
           if (!document.fullscreenElement && !document.webkitFullscreenElement) {
             const el = document.documentElement;
@@ -3585,6 +3589,23 @@ Kembalikan HANYA JSON valid:
           showToast('Browser tidak mengizinkan mode layar penuh otomatis.');
         }
       };
+      document.querySelectorAll('a[href="index.html"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          if (window.self !== window.top) {
+            e.preventDefault();
+            window.parent.postMessage({ type: 'portal-home' }, '*');
+          }
+        });
+      });
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'portal-fs-state') {
+          const isFs = Boolean(e.data.isFs);
+          const iconEl = document.getElementById('fs-toggle-icon');
+          const lblEl = document.getElementById('fs-toggle-label');
+          if (iconEl) iconEl.textContent = isFs ? '🗗' : '⛶';
+          if (lblEl) lblEl.textContent = isFs ? 'Keluar' : 'Layar Penuh';
+        }
+      });
       const syncFullscreenUI = () => {
         const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
         const iconEl = document.getElementById('fs-toggle-icon');

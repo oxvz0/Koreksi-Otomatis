@@ -7190,6 +7190,10 @@ ATURAN KETAT:
             };
             applyTheme(safeStorage.getItem(KEY_THEME) || 'light');
             const toggleFullscreen = async () => {
+                if (window.self !== window.top) {
+                    window.parent.postMessage({ type: 'portal-toggle-fullscreen' }, '*');
+                    return;
+                }
                 try {
                     if (!document.fullscreenElement) {
                         const el = document.documentElement;
@@ -7203,6 +7207,23 @@ ATURAN KETAT:
                     showToast('Browser tidak mengizinkan mode layar penuh otomatis.', 'info');
                 }
             };
+            document.querySelectorAll('a[href="index.html"]').forEach(a => {
+                a.addEventListener('click', (e) => {
+                    if (window.self !== window.top) {
+                        e.preventDefault();
+                        window.parent.postMessage({ type: 'portal-home' }, '*');
+                    }
+                });
+            });
+            window.addEventListener('message', (e) => {
+                if (e.data && e.data.type === 'portal-fs-state') {
+                    const isFs = Boolean(e.data.isFs);
+                    const iconEl = document.getElementById('fs-toggle-icon');
+                    const lblEl = document.getElementById('fs-toggle-label');
+                    if (iconEl) iconEl.textContent = isFs ? '🗗' : '⛶';
+                    if (lblEl) lblEl.textContent = isFs ? 'Keluar' : 'Layar Penuh';
+                }
+            });
             const syncFullscreenUI = () => {
                 const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
                 const iconEl = document.getElementById('fs-toggle-icon');
